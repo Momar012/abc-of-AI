@@ -92,7 +92,7 @@ function Row({
 /**
  * Floating "🚀 Getting Started" checklist in the playground's bottom-right corner.
  * Shrinks to a small pill, steps aside while the tour, a mission or a block's settings are open,
- * and can be closed once everything is done (it comes back from the "?" menu).
+ * and can be closed once everything is done (it comes back from the 🧭 Guide menu at the top).
  */
 export default function GettingStartedChecklist() {
   const j = useJourney()
@@ -181,7 +181,7 @@ export default function GettingStartedChecklist() {
                     🧠 Start the curriculum
                   </button>
                   <button onClick={hide} className="w-full mt-1.5 py-1.5 text-[11px] font-heading text-white/45 hover:text-white">
-                    Close this list (find it again under ?)
+                    Close this list (find it again under 🧭 Guide at the top)
                   </button>
                 </div>
               ) : (

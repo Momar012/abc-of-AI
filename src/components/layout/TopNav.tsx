@@ -8,7 +8,8 @@ import { useMissionStore } from '@/store/useMissionStore'
 import { useOnboardingStore, replayTour } from '@/store/useOnboardingStore'
 
 /**
- * Minimal header: just a "?" menu. Onboarding progress lives in the floating
+ * Minimal header: just a "🧭 Guide" menu, the place to come back to any time (checklist, tour,
+ * missions, trophies). Onboarding progress lives in the floating
  * 🚀 Getting Started checklist (bottom-right), so the header stays clean.
  */
 export default function TopNav() {
@@ -19,7 +20,7 @@ export default function TopNav() {
   const helpRef = useRef<HTMLDivElement>(null)
   useEffect(() => setMounted(true), [])
 
-  // Close the ? menu when clicking anywhere else.
+  // Close the menu when clicking anywhere else.
   useEffect(() => {
     if (!helpOpen) return
     const close = (e: PointerEvent) => {
@@ -33,7 +34,7 @@ export default function TopNav() {
   const showHeader = mounted && tourStatus !== 'active' && tourStatus !== 'unseen'
 
   const menu = [
-    { icon: '🚀', label: 'Getting Started', onClick: showChecklist },
+    { icon: '📋', label: 'My checklist', onClick: showChecklist },
     { icon: '🎓', label: 'Replay the tour', onClick: replayTour },
     { icon: '🎯', label: 'Missions', onClick: () => store().openPanel() },
     { icon: '🏅', label: 'My trophies', onClick: () => store().setTrophyOpen(true) },
@@ -52,12 +53,15 @@ export default function TopNav() {
           <div ref={helpRef} className="relative">
             <button
               onClick={() => setHelpOpen((o) => !o)}
-              title="Help"
-              aria-label="Help"
+              title="Guide"
+              aria-label="Guide menu"
+              aria-haspopup="menu"
               aria-expanded={helpOpen}
-              className="w-9 h-9 rounded-full flex items-center justify-center text-sm font-heading font-extrabold text-white/70 bg-white/5 border border-white/12 hover:bg-white/10 hover:text-white transition-colors"
+              className="h-9 px-3 rounded-full flex items-center gap-1.5 text-sm font-heading font-bold text-white/85 bg-white/5 border border-cyan-300/30 hover:bg-white/10 hover:text-white hover:border-cyan-300/60 transition-colors"
             >
-              ?
+              <span className="text-base leading-none">🧭</span>
+              <span className="hidden sm:inline">Guide</span>
+              <span className={`text-[10px] text-white/55 transition-transform ${helpOpen ? 'rotate-180' : ''}`}>▾</span>
             </button>
             <AnimatePresence>
               {helpOpen && (
@@ -66,7 +70,7 @@ export default function TopNav() {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -4, scale: 0.97 }}
                   transition={{ duration: 0.12 }}
-                  className="absolute right-0 top-full mt-2 w-48 p-1 glass-panel rounded-xl shadow-xl z-50"
+                  className="absolute right-0 top-full mt-2 w-52 p-1 glass-panel rounded-xl shadow-xl z-50"
                   role="menu"
                 >
                   {menu.map((item) => (

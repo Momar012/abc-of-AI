@@ -16,7 +16,7 @@ interface OnboardingState {
   videoSeen: boolean
   /** Checklist expanded (true) or shrunk to the small 🚀 pill (false). */
   checklistOpen: boolean
-  /** Kid closed the checklist after finishing everything (reopen from the "?" menu). */
+  /** Kid closed the checklist after finishing everything (reopen from the 🧭 Guide menu). */
   checklistHidden: boolean
   /** Which video the big popup is showing (opened from the checklist), or null when closed. */
   videoOpen: null | 'welcome' | 'why'
