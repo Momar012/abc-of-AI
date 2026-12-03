@@ -4,47 +4,16 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AbitaWordmark from '@/components/ui/AbitaWordmark'
 import { useTourStore } from '@/store/useTourStore'
-import { useMissionStore, totalPoints } from '@/store/useMissionStore'
-import { MISSIONS, MISSION_TOTAL, missionNumber } from '@/lib/missions/missions'
-
-/** Small ring that fills up as missions get done. */
-function ProgressRing({ value, children }: { value: number; children: React.ReactNode }) {
-  const r = 13
-  const c = 2 * Math.PI * r
-  return (
-    <span className="relative inline-flex w-8 h-8 items-center justify-center">
-      <svg className="absolute inset-0 -rotate-90" viewBox="0 0 32 32" aria-hidden>
-        <circle cx="16" cy="16" r={r} fill="none" stroke="rgba(255,255,255,0.12)" strokeWidth="2.5" />
-        <motion.circle
-          cx="16"
-          cy="16"
-          r={r}
-          fill="none"
-          stroke="#FBBF24"
-          strokeWidth="2.5"
-          strokeLinecap="round"
-          strokeDasharray={c}
-          initial={false}
-          animate={{ strokeDashoffset: c * (1 - value) }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-        />
-      </svg>
-      <span className="text-sm leading-none">{children}</span>
-    </span>
-  )
-}
+import { useMissionStore } from '@/store/useMissionStore'
+import { useOnboardingStore, replayTour } from '@/store/useOnboardingStore'
 
 /**
- * Minimal header: one button that follows the kid's journey, plus a "?" menu.
- *   1. Tour not done    → nothing (the welcome card / tour lead the way)
- *   2. Missions to do   → 🎯 Mission 3 of 13 (ring = progress)
- *   3. All missions done → 🏆 130 XP (opens My Trophies)
+ * Minimal header: just a "?" menu. Onboarding progress lives in the floating
+ * 🚀 Getting Started checklist (bottom-right), so the header stays clean.
  */
 export default function TopNav() {
   const tourStatus = useTourStore((s) => s.status)
-  const startTour = useTourStore((s) => s.start)
-  const results = useMissionStore((s) => s.results)
-  const activeId = useMissionStore((s) => s.activeId)
+  const showChecklist = useOnboardingStore((s) => s.showChecklist)
   const [mounted, setMounted] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const helpRef = useRef<HTMLDivElement>(null)
@@ -61,15 +30,11 @@ export default function TopNav() {
   }, [helpOpen])
 
   const store = useMissionStore.getState
-  const tourDone = mounted && tourStatus !== 'active' && tourStatus !== 'unseen'
-  const done = Object.keys(results).length
-  const allDone = done >= MISSION_TOTAL
-  const xp = totalPoints(results)
-  // The mission being played, or the next one to do.
-  const current = activeId ? missionNumber(activeId) : (MISSIONS.findIndex((m) => !results[m.id]) + 1 || MISSION_TOTAL)
+  const showHeader = mounted && tourStatus !== 'active' && tourStatus !== 'unseen'
 
   const menu = [
-    { icon: '🎓', label: 'Replay the tour', onClick: () => { store().quit(); startTour() } },
+    { icon: '🚀', label: 'Getting Started', onClick: showChecklist },
+    { icon: '🎓', label: 'Replay the tour', onClick: replayTour },
     { icon: '🎯', label: 'Missions', onClick: () => store().openPanel() },
     { icon: '🏅', label: 'My trophies', onClick: () => store().setTrophyOpen(true) },
   ]
@@ -82,31 +47,8 @@ export default function TopNav() {
         <span className="text-white/40 text-sm hidden lg:inline">AI Sandbox for Kids</span>
       </div>
 
-      {tourDone && (
+      {showHeader && (
         <div className="ml-auto flex items-center gap-2">
-          {allDone ? (
-            <button
-              onClick={() => store().setTrophyOpen(true)}
-              title="My trophies"
-              className="flex items-center gap-2 pl-2 pr-3.5 h-9 rounded-full text-sm font-heading font-bold text-amber-100 bg-amber-500/15 border border-amber-400/35 hover:bg-amber-500/25 transition-colors"
-            >
-              <span className="text-base leading-none">🏆</span>
-              {xp} XP
-            </button>
-          ) : (
-            <button
-              onClick={() => store().openPanel()}
-              title={`${done} of ${MISSION_TOTAL} missions done`}
-              className="flex items-center gap-1.5 pl-1 pr-3.5 h-9 rounded-full text-sm font-heading font-bold text-amber-100 bg-amber-500/10 border border-amber-400/30 hover:bg-amber-500/20 transition-colors"
-            >
-              <ProgressRing value={done / MISSION_TOTAL}>🎯</ProgressRing>
-              <span className="whitespace-nowrap">
-                Mission {current}
-                <span className="hidden sm:inline font-semibold text-amber-200/60"> of {MISSION_TOTAL}</span>
-              </span>
-            </button>
-          )}
-
           <div ref={helpRef} className="relative">
             <button
               onClick={() => setHelpOpen((o) => !o)}

@@ -45,6 +45,8 @@ export interface TourStep {
   recaptureIf?: (baseline: unknown) => boolean
   view: (env: TourEnv, baseline: unknown) => StepView
   isDone: (baseline: unknown) => boolean
+  /** Runs when the kid presses "Skip step" — e.g. place the block for them so later steps still work. */
+  onSkip?: () => void
 }
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -100,10 +102,15 @@ function addBlockStep(opts: {
   itemLabel: string
   ids: () => string[]
   refKey: 'switchId' | 'bulbId'
+  /** Block placed for the kid if they skip this step (later steps need it). */
+  blockType: 'switch' | 'bulb'
   onEnter?: () => void
 }): TourStep {
   return {
     id: opts.id,
+    onSkip: () => {
+      if (opts.ids().length === 0) useUIStore.getState().requestQuickAdd(opts.blockType)
+    },
     emoji: opts.emoji,
     title: opts.title,
     onEnter: opts.onEnter,
@@ -168,6 +175,7 @@ export const TOUR_STEPS: TourStep[] = [
     itemLabel: 'the 🎚️ Switch',
     ids: () => useRuleStore.getState().switchBlocks.map((b) => b.id),
     refKey: 'switchId',
+    blockType: 'switch',
     // Start from a clean view: close Properties so the toolbar shows full labels.
     onEnter: () => {
       const ui = useUIStore.getState()
@@ -186,6 +194,7 @@ export const TOUR_STEPS: TourStep[] = [
     itemLabel: 'the 💡 Bulb',
     ids: () => useWorkflowStore.getState().bulbBlocks.map((b) => b.id),
     refKey: 'bulbId',
+    blockType: 'bulb',
   }),
 
   {

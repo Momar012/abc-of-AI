@@ -7,6 +7,8 @@ import { useUIStore } from '@/store/useUIStore'
 import GlowButton from '@/components/ui/GlowButton'
 import { MISSIONS, MISSION_TOTAL, startMission } from '@/lib/missions/missions'
 import { MAX_POINTS } from '@/lib/missions/milestones'
+import JourneySteps from '@/components/onboarding/JourneySteps'
+import { openCurriculum } from '@/store/useOnboardingStore'
 
 const CONFETTI = ['🎉', '✨', '⭐', '💡', '🎊', '🌟', '🧠', '🚀']
 
@@ -35,8 +37,7 @@ export default function FinishCard() {
 
   const close = () => {
     dismissFinish()
-    const ui = useUIStore.getState()
-    if (ui.curriculumCollapsed) ui.toggleCurriculumPanel()
+    openCurriculum()
   }
 
   return (
@@ -69,20 +70,21 @@ export default function FinishCard() {
           >
             <div className="text-6xl mb-3">🧭</div>
             <h2 className="font-heading font-extrabold text-2xl text-white mb-1">You&apos;re ready to build!</h2>
-            <p className="text-cyan-300 font-heading font-bold mb-3">You earned the ABITA Explorer badge</p>
+            <p className="text-cyan-300 font-heading font-bold mb-3">Step 2 done · you earned the ABITA Explorer badge</p>
+            <div className="mb-4"><JourneySteps at="missions" compact /></div>
             <p className="text-white/70 font-body text-sm leading-relaxed mb-5">
               You can add, move and wire up blocks, change their settings, zoom and pan the canvas,
               and find your way through chapters and cards.
             </p>
 
-            {/* Next step: the Playground Challenge (recommended), or straight to lessons */}
+            {/* Next step: the missions chapter (Become an ABITA Pro), or straight to lessons */}
             {MISSIONS[0] && (
               <div className="rounded-2xl p-4 mb-3 text-left bg-gradient-to-br from-amber-500/15 to-orange-500/5 border border-amber-400/30">
-                <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-amber-300">Up next · recommended</p>
-                <p className="font-heading font-extrabold text-white text-lg mt-0.5">🚀 The Playground Challenge</p>
+                <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-amber-300">Step 3 of 3 · last one!</p>
+                <p className="font-heading font-extrabold text-white text-lg mt-0.5">🎯 Become an ABITA Pro</p>
                 <p className="text-xs text-white/65 font-body mt-1 leading-relaxed">
-                  Get comfortable with the ABITA playground: complete {MISSION_TOTAL} mini-missions on your own and earn up to{' '}
-                  <span className="text-amber-200 font-bold">{MAX_POINTS} XP</span> plus the 🎯 Mission Master badge.
+                  Get to know your tools! {MISSION_TOTAL} short missions teach you how ABITA works, so building AI
+                  later is easy. Earn up to <span className="text-amber-200 font-bold">{MAX_POINTS} XP</span> and the 🎯 Mission Master badge.
                 </p>
                 <GlowButton
                   size="lg"
@@ -99,6 +101,10 @@ export default function FinishCard() {
             >
               🧠 Skip for now, go to my lessons
             </button>
+            <p className="mt-3 text-[11px] text-white/45 font-body">
+              Your <span className="text-cyan-300 font-semibold">🚀 Getting Started</span> list stays in the bottom-right corner.
+              You can always come back to it.
+            </p>
           </motion.div>
         </motion.div>
       )}

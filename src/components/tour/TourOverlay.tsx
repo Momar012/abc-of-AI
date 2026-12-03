@@ -11,6 +11,8 @@ const TICK_MS = 250
 const IDLE_REPLAY_MS = 20000
 const SUCCESS_MS = 900
 const BUBBLE_H_GUESS = 190
+/** A step with nothing to show for this long gets a fallback bubble, so the screen never goes blank. */
+const STUCK_MS = 3000
 
 export default function TourOverlay() {
   const status = useTourStore((s) => s.status)
@@ -26,6 +28,7 @@ export default function TourOverlay() {
   const [playKey, setPlayKey] = useState(0)
   const [showHand, setShowHand] = useState(true)
   const [bubbleH, setBubbleH] = useState(BUBBLE_H_GUESS)
+  const [stuck, setStuck] = useState(false)
   const bubbleRef = useRef<HTMLDivElement>(null)
   const lastReplayRef = useRef(Date.now())
   const advancingRef = useRef(false)
@@ -109,6 +112,19 @@ export default function TourOverlay() {
     lastReplayRef.current = Date.now()
   }, [active, view?.target, view?.gesture])
 
+  // Safety net: if this step can't show anything (e.g. a block it needs is missing), offer a way on.
+  useEffect(() => {
+    setStuck(false)
+    if (!active || view) return
+    const t = window.setTimeout(() => setStuck(true), STUCK_MS)
+    return () => window.clearTimeout(t)
+  }, [active, view, stepIndex])
+
+  const skipStep = () => {
+    step?.onSkip?.()
+    useTourStore.getState().next(TOUR_STEPS.length)
+  }
+
   useEffect(() => {
     if (bubbleRef.current) {
       const h = bubbleRef.current.offsetHeight
@@ -116,7 +132,29 @@ export default function TourOverlay() {
     }
   }, [stepIndex, view?.text, success, bubbleH])
 
-  if (!active || !step || !view) return null
+  if (!active || !step) return null
+
+  if (!view) {
+    if (!stuck) return null
+    return createPortal(
+      <CoachBubble
+        ref={bubbleRef}
+        stepNumber={stepIndex + 1}
+        totalSteps={TOUR_STEPS.length}
+        emoji="🤔"
+        title={step.title}
+        text="This step needs something from an earlier step. Press Skip step to keep going, or Exit tour to stop."
+        success={false}
+        info={false}
+        onNext={skipStep}
+        style={placeBubble(null, null, bubbleH, undefined)}
+        onShowMe={() => {}}
+        onSkipStep={skipStep}
+        onExit={() => useTourStore.getState().skipTour()}
+      />,
+      document.body
+    )
+  }
 
   return createPortal(
     <>
@@ -144,7 +182,7 @@ export default function TourOverlay() {
           setPlayKey((k) => k + 1)
           lastReplayRef.current = Date.now()
         }}
-        onSkipStep={() => useTourStore.getState().next(TOUR_STEPS.length)}
+        onSkipStep={skipStep}
         onExit={() => useTourStore.getState().skipTour()}
       />
     </>,

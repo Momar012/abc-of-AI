@@ -28,8 +28,9 @@ import BadgeToast from '@/components/gamification/BadgeToast'
 import EducationalOverlay from '@/components/feedback/EducationalOverlay'
 import TourOverlay from '@/components/tour/TourOverlay'
 import WelcomeCard from '@/components/tour/WelcomeCard'
-import FinishCard from '@/components/tour/FinishCard'
 import MissionsPanel from '@/components/missions/MissionsPanel'
+import GettingStartedChecklist, { WelcomeVideoModal } from '@/components/onboarding/GettingStartedChecklist'
+import FinishCard from '@/components/tour/FinishCard'
 import MissionCard from '@/components/missions/MissionCard'
 import MilestoneCelebration from '@/components/missions/MilestoneCelebration'
 import TrophyCase from '@/components/missions/TrophyCase'
@@ -604,6 +605,8 @@ export default function DatasetBuilderPage() {
       <TourOverlay />
       <FinishCard />
       <MissionsPanel />
+      <GettingStartedChecklist />
+      <WelcomeVideoModal />
       <MissionCard />
       <MilestoneCelebration />
       <TrophyCase />

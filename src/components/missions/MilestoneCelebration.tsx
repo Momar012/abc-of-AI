@@ -7,6 +7,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { MILESTONES, MAX_POINTS, isReached, Milestone } from '@/lib/missions/milestones'
 import { MISSION_TOTAL } from '@/lib/missions/missions'
 import GlowButton from '@/components/ui/GlowButton'
+import { startCurriculum } from '@/store/useOnboardingStore'
 
 const CONFETTI = ['🎉', '✨', '⭐', '🌟', '🎊', '💡', '🚀', '🏆']
 const DELAY_MS = 1600 // let the mission's own "complete" card show first
@@ -111,9 +112,24 @@ export default function MilestoneCelebration() {
                 {done}/{MISSION_TOTAL} missions
               </span>
             </div>
-            <GlowButton size="lg" onClick={close} className="w-full">
-              {done >= MISSION_TOTAL ? '🏆 Awesome!' : '🎯 Keep going!'}
-            </GlowButton>
+            {showing.id === 'all-missions' ? (
+              <>
+                <div className="rounded-2xl p-4 mb-4 text-left bg-gradient-to-br from-violet-500/15 to-teal-500/10 border border-violet-400/30">
+                  <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-violet-300">Up next</p>
+                  <p className="font-heading font-extrabold text-white text-lg mt-0.5">🧠 Start the Curriculum</p>
+                  <p className="text-xs text-white/70 font-body mt-1 leading-relaxed">
+                    You know your tools now. Time to build real AI! Your lessons are in the 🧠 Curriculum on the left. Start with the first card.
+                  </p>
+                </div>
+                <GlowButton size="lg" onClick={() => { close(); startCurriculum() }} className="w-full">
+                  🧠 Start the curriculum →
+                </GlowButton>
+              </>
+            ) : (
+              <GlowButton size="lg" onClick={close} className="w-full">
+                {done >= MISSION_TOTAL ? '🏆 Awesome!' : '🎯 Keep going!'}
+              </GlowButton>
+            )}
           </motion.div>
         </motion.div>
       )}

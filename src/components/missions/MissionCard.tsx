@@ -10,6 +10,7 @@ import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, miss
 import { removeBlocks } from '@/lib/canvas/removeBlocks'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
+import { startCurriculum } from '@/store/useOnboardingStore'
 
 const TICK_MS = 250
 
@@ -315,7 +316,16 @@ export default function MissionCard() {
                         Next mission →
                       </button>
                     ) : (
-                      <span className="flex-1 py-2 text-xs font-heading text-amber-200">🏁 That was the last mission!</span>
+                      Object.keys(useMissionStore.getState().results).length >= MISSION_TOTAL ? (
+                        <button
+                          onClick={() => { useMissionStore.getState().quit(); startCurriculum() }}
+                          className="flex-1 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-violet-500 to-teal-400 hover:shadow-[0_0_14px_rgba(124,58,237,0.5)]"
+                        >
+                          🧠 Start the curriculum →
+                        </button>
+                      ) : (
+                        <span className="flex-1 py-2 text-xs font-heading text-amber-200">🏁 That was the last mission!</span>
+                      )
                     )}
                     <button
                       onClick={() => { useMissionStore.getState().quit(); useMissionStore.getState().openPanel() }}
