@@ -18,6 +18,8 @@ interface OnboardingState {
   checklistOpen: boolean
   /** Kid closed the checklist after finishing everything (reopen from the 🧭 Guide menu). */
   checklistHidden: boolean
+  /** Bumped when the checklist closes, so the 🧭 Guide button glows once to show where it went. */
+  guideHintAt: number
   /** Which video the big popup is showing (opened from the checklist), or null when closed. */
   videoOpen: null | 'welcome' | 'why'
   markVideoSeen: () => void
@@ -36,9 +38,10 @@ export const useOnboardingStore = create<OnboardingState>()(
       checklistOpen: true,
       checklistHidden: false,
       videoOpen: null,
+      guideHintAt: 0,
       markVideoSeen: () => set({ videoSeen: true }),
       setChecklistOpen: (open) => set({ checklistOpen: open }),
-      hideChecklist: () => set({ checklistHidden: true }),
+      hideChecklist: () => set({ checklistHidden: true, guideHintAt: Date.now() }),
       showChecklist: () => set({ checklistHidden: false, checklistOpen: true }),
       openVideo: (which = 'welcome') => set({ videoOpen: which, videoSeen: true }),
       closeVideo: () => set({ videoOpen: null }),

@@ -15,6 +15,15 @@ import { useOnboardingStore, replayTour } from '@/store/useOnboardingStore'
 export default function TopNav() {
   const tourStatus = useTourStore((s) => s.status)
   const showChecklist = useOnboardingStore((s) => s.showChecklist)
+  const guideHintAt = useOnboardingStore((s) => s.guideHintAt)
+  // The checklist just closed: glow the Guide button for a moment so kids see where to find it again.
+  const [glow, setGlow] = useState(false)
+  useEffect(() => {
+    if (!guideHintAt) return
+    setGlow(true)
+    const t = window.setTimeout(() => setGlow(false), 4000)
+    return () => window.clearTimeout(t)
+  }, [guideHintAt])
   const [mounted, setMounted] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
   const helpRef = useRef<HTMLDivElement>(null)
@@ -34,7 +43,7 @@ export default function TopNav() {
   const showHeader = mounted && tourStatus !== 'active' && tourStatus !== 'unseen'
 
   const menu = [
-    { icon: '📋', label: 'My checklist', onClick: showChecklist },
+    { icon: '🚀', label: 'Getting Started list', onClick: showChecklist },
     { icon: '🎓', label: 'Replay the tour', onClick: replayTour },
     { icon: '🎯', label: 'Missions', onClick: () => store().openPanel() },
     { icon: '🏅', label: 'My trophies', onClick: () => store().setTrophyOpen(true) },
@@ -52,12 +61,14 @@ export default function TopNav() {
         <div className="ml-auto flex items-center gap-2">
           <div ref={helpRef} className="relative">
             <button
-              onClick={() => setHelpOpen((o) => !o)}
+              onClick={() => { setGlow(false); setHelpOpen((o) => !o) }}
               title="Guide"
               aria-label="Guide menu"
               aria-haspopup="menu"
               aria-expanded={helpOpen}
-              className="h-9 px-3 rounded-full flex items-center gap-1.5 text-sm font-heading font-bold text-white/85 bg-white/5 border border-cyan-300/30 hover:bg-white/10 hover:text-white hover:border-cyan-300/60 transition-colors"
+              className={`h-9 px-3 rounded-full flex items-center gap-1.5 text-sm font-heading font-bold text-white/85 bg-white/5 border border-cyan-300/30 hover:bg-white/10 hover:text-white hover:border-cyan-300/60 transition-colors ${
+                glow ? 'animate-pulse ring-2 ring-cyan-300/70 shadow-[0_0_18px_rgba(103,232,249,0.55)] border-cyan-300/80 text-white' : ''
+              }`}
             >
               <span className="text-base leading-none">🧭</span>
               <span className="hidden sm:inline">Guide</span>
