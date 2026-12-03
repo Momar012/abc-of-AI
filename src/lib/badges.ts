@@ -39,7 +39,7 @@ export const BADGES: Badge[] = [
   {
     id: 'mission-master',
     name: 'Mission Master',
-    description: 'Completed all 13 mini-missions on your own',
+    description: 'Completed all the missions on your own',
     icon: '🎯',
     color: '#F59E0B',
   },

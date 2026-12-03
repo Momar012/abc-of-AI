@@ -1,11 +1,12 @@
 'use client'
 
 import { useJourney } from '@/store/useOnboardingStore'
+import { MISSION_TOTAL } from '@/lib/missions/missions'
 
 const STEPS = [
   { key: 'video', icon: '🎬', label: 'Watch video' },
   { key: 'tour', icon: '🧭', label: 'Getting Started' },
-  { key: 'missions', icon: '🎯', label: '13 Missions' },
+  { key: 'missions', icon: '🎯', label: `${MISSION_TOTAL} Missions` },
 ] as const
 
 /**

@@ -3,12 +3,12 @@ import { persist } from 'zustand/middleware'
 import { useTourStore } from './useTourStore'
 import { useMissionStore, totalPoints } from './useMissionStore'
 import { useUIStore } from './useUIStore'
-import { MISSIONS, MISSION_TOTAL } from '@/lib/missions/missions'
+import { MISSIONS, MISSION_TOTAL, activeResults, doneCount } from '@/lib/missions/missions'
 import { useCurriculumStore } from './useCurriculumStore'
 import { CURRICULUM } from '@/data/curriculum'
 
 /**
- * The Getting Started journey: welcome video → Getting Started tour → 13 missions → curriculum.
+ * The Getting Started journey: welcome video → Getting Started tour → missions → curriculum.
  * Shown as a floating checklist on the playground. Only the video flag and the checklist's
  * own UI state live here; tour and mission progress are read from their own stores.
  */
@@ -88,11 +88,11 @@ export function useJourney() {
   const tourStatus = useTourStore((s) => s.status)
   const results = useMissionStore((s) => s.results)
   const tourDone = tourStatus === 'done'
-  const missionsDone = Object.keys(results).length
+  const missionsDone = doneCount(results)
   const allMissions = missionsDone >= MISSION_TOTAL
   // Kids who already did the tour aren't sent back to the video.
   const step: 'video' | 'tour' | 'missions' | 'ready' =
     !tourDone ? (videoSeen ? 'tour' : 'video') : !allMissions ? 'missions' : 'ready'
   const stepsDone = (videoSeen || tourDone ? 1 : 0) + (tourDone ? 1 : 0) + (allMissions ? 1 : 0)
-  return { videoSeen, tourDone, tourStatus, results, missionsDone, allMissions, xp: totalPoints(results), step, stepsDone }
+  return { videoSeen, tourDone, tourStatus, results, missionsDone, allMissions, xp: totalPoints(activeResults(results)), step, stepsDone }
 }

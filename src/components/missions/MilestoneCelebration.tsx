@@ -5,14 +5,14 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, totalPoints } from '@/store/useMissionStore'
 import { useUIStore } from '@/store/useUIStore'
 import { MILESTONES, MAX_POINTS, isReached, Milestone } from '@/lib/missions/milestones'
-import { MISSION_TOTAL } from '@/lib/missions/missions'
+import { MISSION_TOTAL, activeResults, doneCount } from '@/lib/missions/missions'
 import GlowButton from '@/components/ui/GlowButton'
 import { startCurriculum } from '@/store/useOnboardingStore'
 
 const CONFETTI = ['🎉', '✨', '⭐', '🌟', '🎊', '💡', '🚀', '🏆']
 const DELAY_MS = 1600 // let the mission's own "complete" card show first
 
-/** Full-screen party when the kid reaches a points milestone (30, 60, 100, all missions, 130). */
+/** Full-screen party when the kid reaches a milestone (some XP, all missions, perfect score). */
 export default function MilestoneCelebration() {
   const results = useMissionStore((s) => s.results)
   const celebrated = useMissionStore((s) => s.celebrated)
@@ -21,8 +21,8 @@ export default function MilestoneCelebration() {
   const [showing, setShowing] = useState<Milestone | null>(null)
   useEffect(() => setMounted(true), [])
 
-  const points = totalPoints(results)
-  const done = Object.keys(results).length
+  const points = totalPoints(activeResults(results))
+  const done = doneCount(results)
 
   const pending = useMemo(
     () => MILESTONES.find((m) => isReached(m, points, done) && !celebrated.includes(m.id)) ?? null,

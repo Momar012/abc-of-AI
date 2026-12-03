@@ -88,7 +88,7 @@ export const useMissionStore = create<MissionState>()(
   )
 )
 
-/** Points per mission: 10 with no hints (⭐⭐⭐), 7 with one (⭐⭐), 5 with more (⭐). 13 missions → 130 max. */
+/** Points per mission: 10 with no hints (⭐⭐⭐), 7 with one (⭐⭐), 5 with more (⭐). 5 missions → 50 max. */
 export const POINTS_PER_MISSION = 10
 export const pointsForStars = (stars: number) => (stars >= 3 ? 10 : stars === 2 ? 7 : stars >= 1 ? 5 : 0)
 export const totalPoints = (results: Record<string, MissionResult>) =>

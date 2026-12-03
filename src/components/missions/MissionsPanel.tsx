@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, totalPoints, pointsForStars, POINTS_PER_MISSION } from '@/store/useMissionStore'
-import { MISSIONS, MISSION_TOTAL, isUnlocked, startMission } from '@/lib/missions/missions'
+import { MISSIONS, MISSION_TOTAL, isUnlocked, startMission, activeResults, doneCount as countDone } from '@/lib/missions/missions'
 import { Stars } from './MissionCard'
 import { currentRank, nextGoal as getNextGoal, MAX_POINTS } from '@/lib/missions/milestones'
 
@@ -15,8 +15,8 @@ export default function MissionsPanel() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
-  const points = totalPoints(results)
-  const doneCount = Object.keys(results).length
+  const points = totalPoints(activeResults(results))
+  const doneCount = countDone(results)
   const rank = currentRank(points, doneCount)
   const nextGoal = getNextGoal(points)
 

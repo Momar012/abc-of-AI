@@ -10,7 +10,8 @@ import { readViewport } from '@/lib/tour/steps'
 import { canvasBlocks } from '@/lib/canvas/removeBlocks'
 
 /**
- * Mini-missions ("The ABITA Challenge": 13 missions that make kids comfortable with the playground).
+ * Mini-missions: short do-it-yourself tasks after the Getting Started tour that make kids comfortable with ABITA.
+ * All 13 from the Bootcamp deck are defined below; only the ones in ACTIVE_MISSION_IDS are played (80/20 cut, see there).
  * Source: Beaconhouse Bootcamp Day 1 deck, Mini Missions 1–13.
  *
  * Each mission:
@@ -330,7 +331,7 @@ let lessonLeftStart = false
 
 // ── the missions ─────────────────────────────────────────────────────────────
 
-export const MISSIONS: MissionDef[] = [
+const ALL_MISSIONS: MissionDef[] = [
   findBlockMission({ id: 'm01-find-temp-sensor', emoji: '🌡️', title: 'Find the Temperature Sensor', kind: 'sensor-temperature', name: 'Temperature Sensor' }),
   findBlockMission({ id: 'm02-find-switch', emoji: '🎚️', title: 'Find the Switch', kind: 'switch', name: 'Switch' }),
   findBlockMission({ id: 'm03-find-bulb', emoji: '💡', title: 'Find the Bulb', kind: 'bulb', name: 'Bulb' }),
@@ -539,8 +540,38 @@ function switchToBoth(b: unknown) {
   return switchLinks(b, 'fan').some((l) => bulbSwitches.has(l.switchId))
 }
 
-/** How many missions the full set has (the badge needs all of them). */
-export const MISSION_TOTAL = 13
+/**
+ * The missions kids actually play, in order. 80/20 cut (2026-12): the Getting Started tour already teaches
+ * adding a Switch and Bulb, moving, wiring, settings and lesson navigation, so missions that only repeated
+ * it were switched off (m01–m04, m07–m10). Each kept mission adds one new skill, and the curriculum one is
+ * last so kids finish inside the lessons. Add an id back here to bring a mission back.
+ */
+const ACTIVE_MISSION_IDS = [
+  'm11-explore-sensor', //   find a new block + open its settings
+  'm06-find-if', //          meet the IF block (the heart of rule-based AI)
+  'm12-switch-door', //      wire on your own, to something new
+  'm13-switch-bulb-fan', //  one switch controls two things
+  'm05-explore-curriculum', // find your way in the lessons — ends in the curriculum
+]
+
+export const MISSIONS: MissionDef[] = ACTIVE_MISSION_IDS.map((id) => {
+  const m = ALL_MISSIONS.find((x) => x.id === id)
+  if (!m) throw new Error(`Unknown mission id: ${id}`)
+  return m
+})
+
+/** How many missions kids play (the Mission Master badge needs all of them). */
+export const MISSION_TOTAL = MISSIONS.length
+
+/** Only results of missions that are still played (older saves may hold switched-off ones). */
+export function activeResults<T>(results: Record<string, T>): Record<string, T> {
+  const out: Record<string, T> = {}
+  for (const id of ACTIVE_MISSION_IDS) if (results[id]) out[id] = results[id]
+  return out
+}
+
+/** How many of the played missions are done. */
+export const doneCount = (results: Record<string, unknown>) => ACTIVE_MISSION_IDS.filter((id) => !!results[id]).length
 
 export const resolveHint = (h: MissionStep['hint']): StepView => (typeof h === 'function' ? h() : h)
 

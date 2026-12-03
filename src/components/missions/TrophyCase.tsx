@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, totalPoints } from '@/store/useMissionStore'
 import { useUIStore } from '@/store/useUIStore'
 import { BADGES } from '@/lib/badges'
-import { MISSION_TOTAL } from '@/lib/missions/missions'
+import { MISSION_TOTAL, activeResults, doneCount } from '@/lib/missions/missions'
 import { MAX_POINTS, currentRank, nextGoal } from '@/lib/missions/milestones'
 
 /** "My Trophies": the kid's points, rank, and every badge (earned in colour, the rest locked with how to get them). */
@@ -17,8 +17,8 @@ export default function TrophyCase() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
-  const points = totalPoints(results)
-  const done = Object.keys(results).length
+  const points = totalPoints(activeResults(results))
+  const done = doneCount(results)
   const rank = currentRank(points, done)
   const goal = nextGoal(points)
   const earnedCount = BADGES.filter((b) => earned.includes(b.id)).length

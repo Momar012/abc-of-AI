@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, starsFor, pointsForStars } from '@/store/useMissionStore'
 import { useTourStore } from '@/store/useTourStore'
 import { useUIStore } from '@/store/useUIStore'
-import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, missionBlocks, oldBlocks } from '@/lib/missions/missions'
+import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, missionBlocks, oldBlocks, doneCount } from '@/lib/missions/missions'
 import { removeBlocks } from '@/lib/canvas/removeBlocks'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
@@ -173,7 +173,7 @@ export default function MissionCard() {
         const stars = store.complete(mission.id)
         setWonStars(stars)
         setMinimised(false)
-        const done = Object.keys(useMissionStore.getState().results).length
+        const done = doneCount(useMissionStore.getState().results)
         const ui = useUIStore.getState()
         if (done >= MISSION_TOTAL && MISSIONS.length >= MISSION_TOTAL && !ui.earnedBadges.includes('mission-master')) {
           ui.earnBadge('mission-master')
@@ -316,7 +316,7 @@ export default function MissionCard() {
                         Next mission →
                       </button>
                     ) : (
-                      Object.keys(useMissionStore.getState().results).length >= MISSION_TOTAL ? (
+                      doneCount(useMissionStore.getState().results) >= MISSION_TOTAL ? (
                         <button
                           onClick={() => { useMissionStore.getState().quit(); startCurriculum() }}
                           className="flex-1 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-violet-500 to-teal-400 hover:shadow-[0_0_14px_rgba(124,58,237,0.5)]"
