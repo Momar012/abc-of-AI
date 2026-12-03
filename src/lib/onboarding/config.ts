@@ -4,6 +4,9 @@
  */
 export const WELCOME_VIDEO_URL = 'https://youtu.be/GRH4Z_T2pK0'
 
+/** Short second video, shown right before the tour: why the tour and missions are worth doing. */
+export const WHY_VIDEO_URL = 'https://youtu.be/HCMHj-WHfiE'
+
 /** Pull the 11-char video id out of any common YouTube link. */
 export function youtubeId(url: string): string | null {
   const m = url.match(/(?:youtu\.be\/|v=|\/embed\/|\/shorts\/)([\w-]{11})/)

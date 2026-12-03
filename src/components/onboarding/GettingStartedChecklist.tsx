@@ -7,11 +7,14 @@ import { useMissionStore } from '@/store/useMissionStore'
 import { useUIStore } from '@/store/useUIStore'
 import { MISSION_TOTAL, missionNumber, startMission } from '@/lib/missions/missions'
 import WelcomeVideo from './WelcomeVideo'
+import { WELCOME_VIDEO_URL, WHY_VIDEO_URL } from '@/lib/onboarding/config'
 
 /** Big video popup, opened from the checklist (the playground stays behind it). */
 export function WelcomeVideoModal() {
-  const open = useOnboardingStore((s) => s.videoOpen)
+  const which = useOnboardingStore((s) => s.videoOpen)
   const close = useOnboardingStore((s) => s.closeVideo)
+  const open = which !== null
+  const title = which === 'why' ? '🎬 Why the tour and missions matter' : '🎬 Welcome to ABITA'
   return (
     <AnimatePresence>
       {open && (
@@ -22,13 +25,19 @@ export function WelcomeVideoModal() {
           className="fixed inset-0 z-[10015] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={close}
         >
-          <div className="glass-card w-full max-w-3xl max-h-full overflow-y-auto p-4 sm:p-5" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Welcome video">
+          <div className="glass-card w-full max-w-3xl max-h-full overflow-y-auto p-4 sm:p-5" onClick={(e) => e.stopPropagation()} role="dialog" aria-label={title}>
             <div className="flex items-center justify-between mb-3">
-              <p className="font-heading font-extrabold text-white">🎬 Welcome to ABITA</p>
+              <p className="font-heading font-extrabold text-white">{title}</p>
               <button onClick={close} aria-label="Close video" className="w-9 h-9 rounded-full text-white/60 hover:text-white hover:bg-white/10">✕</button>
             </div>
             {/* Header + padding take ~140px; the video gets the rest of the screen height. */}
-            <WelcomeVideo autoPlay maxWidth="max(240px, calc((100dvh - 140px) * 16 / 9))" />
+            <WelcomeVideo
+              key={which ?? 'none'}
+              autoPlay
+              url={which === 'why' ? WHY_VIDEO_URL : WELCOME_VIDEO_URL}
+              title={title.replace('🎬 ', '')}
+              maxWidth="max(240px, calc((100dvh - 140px) * 16 / 9))"
+            />
           </div>
         </motion.div>
       )}
@@ -37,9 +46,11 @@ export function WelcomeVideoModal() {
 }
 
 function Row({
-  n, label, sub, done, current, action, onAction,
+  n, label, sub, done, current, action, onAction, extra, onExtra,
 }: {
   n: number; label: string; sub?: string; done: boolean; current: boolean; action?: string; onAction?: () => void
+  /** Small secondary link under the label (e.g. "▶ Why it matters"). */
+  extra?: string; onExtra?: () => void
 }) {
   return (
     <div className={`rounded-xl px-2.5 py-2 ${current ? 'bg-cyan-500/10 border border-cyan-300/40' : 'border border-transparent'}`}>
@@ -54,6 +65,11 @@ function Row({
         <div className="min-w-0 flex-1">
           <p className={`text-sm font-heading font-bold leading-tight ${done ? 'text-white/55' : 'text-white'}`}>{label}</p>
           {sub && <p className="text-[11px] text-white/50 font-body">{sub}</p>}
+          {extra && (
+            <button onClick={onExtra} className="text-[11px] font-heading font-bold text-cyan-300/80 hover:text-cyan-200">
+              {extra}
+            </button>
+          )}
         </div>
         {action && !current && (
           <button onClick={onAction} className="flex-shrink-0 text-[11px] font-heading font-bold text-white/55 hover:text-white px-2 py-1 rounded-lg hover:bg-white/10">
@@ -173,12 +189,13 @@ export default function GettingStartedChecklist() {
                   <p className="px-1 mb-1 text-[11px] text-white/55 font-body">Finish these 3 steps to become an ABITA Pro.</p>
                   <Row
                     n={1} label="Watch the welcome video" done={j.videoSeen || j.tourDone} current={j.step === 'video'}
-                    action={j.step === 'video' ? '▶ Watch the video' : '▶ Watch'} onAction={openVideo}
+                    action={j.step === 'video' ? '▶ Watch the video' : '▶ Watch'} onAction={() => openVideo('welcome')}
                   />
                   <Row
                     n={2} label="Getting Started tour" sub={j.step === 'tour' ? 'Build a light switch · 5 min' : undefined}
                     done={j.tourDone} current={j.step === 'tour'}
                     action={j.tourDone ? '↻ Replay' : j.step === 'tour' ? '🧭 Start the tour' : undefined} onAction={replayTour}
+                    extra="▶ Why it matters" onExtra={() => openVideo('why')}
                   />
                   <Row
                     n={3} label="Become an ABITA Pro" sub={`${j.missionsDone}/${MISSION_TOTAL} missions · ⚡ ${j.xp} XP`}

@@ -18,14 +18,14 @@ interface OnboardingState {
   checklistOpen: boolean
   /** Kid closed the checklist after finishing everything (reopen from the "?" menu). */
   checklistHidden: boolean
-  /** The big video popup (opened from the checklist). */
-  videoOpen: boolean
+  /** Which video the big popup is showing (opened from the checklist), or null when closed. */
+  videoOpen: null | 'welcome' | 'why'
   markVideoSeen: () => void
   setChecklistOpen: (open: boolean) => void
   hideChecklist: () => void
   /** Bring the checklist back, expanded. */
   showChecklist: () => void
-  openVideo: () => void
+  openVideo: (which?: 'welcome' | 'why') => void
   closeVideo: () => void
 }
 
@@ -35,13 +35,13 @@ export const useOnboardingStore = create<OnboardingState>()(
       videoSeen: false,
       checklistOpen: true,
       checklistHidden: false,
-      videoOpen: false,
+      videoOpen: null,
       markVideoSeen: () => set({ videoSeen: true }),
       setChecklistOpen: (open) => set({ checklistOpen: open }),
       hideChecklist: () => set({ checklistHidden: true }),
       showChecklist: () => set({ checklistHidden: false, checklistOpen: true }),
-      openVideo: () => set({ videoOpen: true, videoSeen: true }),
-      closeVideo: () => set({ videoOpen: false }),
+      openVideo: (which = 'welcome') => set({ videoOpen: which, videoSeen: true }),
+      closeVideo: () => set({ videoOpen: null }),
     }),
     {
       name: 'abcai_onboarding_v1',
