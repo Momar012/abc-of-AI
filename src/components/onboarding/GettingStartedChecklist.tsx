@@ -22,12 +22,13 @@ export function WelcomeVideoModal() {
           className="fixed inset-0 z-[10015] flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
           onClick={close}
         >
-          <div className="glass-card w-full max-w-3xl p-4 sm:p-5" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Welcome video">
+          <div className="glass-card w-full max-w-3xl max-h-full overflow-y-auto p-4 sm:p-5" onClick={(e) => e.stopPropagation()} role="dialog" aria-label="Welcome video">
             <div className="flex items-center justify-between mb-3">
               <p className="font-heading font-extrabold text-white">🎬 Welcome to ABITA</p>
               <button onClick={close} aria-label="Close video" className="w-9 h-9 rounded-full text-white/60 hover:text-white hover:bg-white/10">✕</button>
             </div>
-            <WelcomeVideo autoPlay />
+            {/* Header + padding take ~140px; the video gets the rest of the screen height. */}
+            <WelcomeVideo autoPlay maxWidth="max(240px, calc((100dvh - 140px) * 16 / 9))" />
           </div>
         </motion.div>
       )}
@@ -87,7 +88,11 @@ export default function GettingStartedChecklist() {
   const activeMission = useMissionStore((s) => s.activeId)
   const blockSelected = useUIStore((s) => !!s.selectedBlockId)
   const [mounted, setMounted] = useState(false)
-  useEffect(() => setMounted(true), [])
+  useEffect(() => {
+    setMounted(true)
+    // Phones / very short screens: start as the small pill so the list doesn't cover the lessons.
+    if (window.innerWidth < 640 || window.innerHeight < 560) setOpen(false)
+  }, [setOpen])
 
   // A step just got done → pop the list open so the kid sees what's next.
   const prevStep = useRef<string | null>(null)
@@ -124,7 +129,12 @@ export default function GettingStartedChecklist() {
               {ready ? 'All done!' : `Getting Started ${j.stepsDone}/3`}
             </motion.button>
           ) : (
-            <div className="glass-card border border-cyan-300/30 shadow-2xl p-3" style={{ width: 'min(300px, calc(100vw - 32px))' }} role="region" aria-label="Getting Started checklist">
+            <div
+              className="glass-card border border-cyan-300/30 shadow-2xl p-3 overflow-y-auto overscroll-contain"
+              style={{ width: 'min(300px, calc(100vw - 32px))', maxHeight: 'calc(100dvh - 88px)' }}
+              role="region"
+              aria-label="Getting Started checklist"
+            >
               <div className="flex items-center gap-2 px-1 mb-1">
                 <p className="flex-1 font-heading font-extrabold text-white text-sm">
                   {ready ? '🎓 You’re ready!' : '🚀 Getting Started'}

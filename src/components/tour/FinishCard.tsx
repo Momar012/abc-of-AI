@@ -66,7 +66,7 @@ export default function FinishCard() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            className="relative glass-card max-w-sm w-full p-6 sm:p-8 text-center"
+            className="relative glass-card max-w-sm w-full max-h-full overflow-y-auto p-5 sm:p-7 text-center"
           >
             <div className="text-6xl mb-3">🧭</div>
             <h2 className="font-heading font-extrabold text-2xl text-white mb-1">You&apos;re ready to build!</h2>

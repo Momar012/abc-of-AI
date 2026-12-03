@@ -7,7 +7,7 @@ import { welcomeEmbedUrl } from '@/lib/onboarding/config'
  * The welcome video in a 16:9 frame. If there's no link yet, or YouTube is blocked
  * (common on school Chromebooks), it shows a friendly note instead — never a dead end.
  */
-export default function WelcomeVideo({ autoPlay = false }: { autoPlay?: boolean }) {
+export default function WelcomeVideo({ autoPlay = false, maxWidth }: { autoPlay?: boolean; maxWidth?: string }) {
   const src = welcomeEmbedUrl()
   const [blocked, setBlocked] = useState(false)
 
@@ -20,7 +20,8 @@ export default function WelcomeVideo({ autoPlay = false }: { autoPlay?: boolean 
   }, [src, loaded])
 
   return (
-    <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black/40 border border-white/10">
+    // maxWidth lets the parent shrink the video on short screens so the buttons below stay visible.
+    <div className="relative w-full mx-auto aspect-video rounded-2xl overflow-hidden bg-black/40 border border-white/10" style={maxWidth ? { maxWidth } : undefined}>
       {src && !blocked ? (
         <iframe
           src={autoPlay ? `${src}&autoplay=1` : src}

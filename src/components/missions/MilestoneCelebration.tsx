@@ -92,7 +92,7 @@ export default function MilestoneCelebration() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9, opacity: 0 }}
             transition={{ type: 'spring', stiffness: 300, damping: 20 }}
-            className={`relative glass-card w-full text-center p-6 sm:p-8 border ${
+            className={`relative glass-card w-full max-h-full overflow-y-auto text-center p-5 sm:p-7 border ${
               showing.grand ? 'max-w-md border-amber-300/50 shadow-[0_0_60px_rgba(245,158,11,0.35)]' : 'max-w-sm border-cyan-300/40'
             }`}
             onClick={(e) => e.stopPropagation()}
