@@ -1,6 +1,8 @@
 'use client'
 
 import React, { useState } from 'react'
+import WelcomeVideo from '@/components/onboarding/WelcomeVideo'
+import { isYouTubeLine } from '@/lib/onboarding/config'
 
 export function renderInline(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/)
@@ -166,7 +168,16 @@ function processNormalLines(
   }
 
   lines.forEach((line, i) => {
-    if (line.startsWith('# ')) {
+    if (isYouTubeLine(line)) {
+      // A line that is just a YouTube link becomes a video player.
+      flushList()
+      flushTable()
+      nodes.push(
+        <div key={`yt-${nodes.length}-${i}`} className="my-2">
+          <WelcomeVideo url={line.trim()} title="Lesson video" rounded="rounded-xl" />
+        </div>
+      )
+    } else if (line.startsWith('# ')) {
       flushList()
       flushTable()
       nodes.push(
