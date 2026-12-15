@@ -103,6 +103,11 @@ export function backupCanvas(): boolean {
   return true
 }
 
+/** Forget the put-aside blocks for good (the kid chose not to bring them back). */
+export function discardCanvasBackup() {
+  writeBackup(null)
+}
+
 /** Put the saved blocks back on the canvas (next to anything already there) and forget the backup. */
 export function restoreCanvasBackup(): boolean {
   const b = readBackup()
