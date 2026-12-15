@@ -56,33 +56,36 @@ export default function QuizBlock({ content }: { content: string }) {
   const allDone = answered === questions.length
 
   return (
-    <div className="my-3 rounded-2xl border border-violet-400/25 bg-white/[0.03] p-3">
+    <div className="mt-4 mb-2">
       {/* Header: how far they are */}
-      <div className="flex items-center justify-between gap-2 mb-1.5">
+      <div className="flex items-center justify-between gap-2">
         <p className="text-sm font-heading font-extrabold text-white">📝 Knowledge Check</p>
-        <p className="text-[11px] font-heading font-bold text-white/55">
-          {answered} of {questions.length} answered
-        </p>
+        <span className="px-2 py-0.5 rounded-full text-[11px] font-heading font-bold text-white/70 bg-white/10">
+          {answered} / {questions.length} answered
+        </span>
       </div>
-      <div className="h-1.5 rounded-full bg-white/10 overflow-hidden mb-3">
+      <div className="h-1.5 mt-2 rounded-full bg-white/10 overflow-hidden">
         <div
           className="h-full rounded-full bg-gradient-to-r from-violet-500 to-teal-400 transition-all duration-500"
           style={{ width: `${Math.round((answered / questions.length) * 100)}%` }}
         />
       </div>
 
-      <ol className="flex flex-col gap-4">
+      {/* One box per question, so each question, its answers and its feedback read as one unit */}
+      <ol className="mt-4 flex flex-col gap-4">
         {questions.map((q, qi) => {
           const choice = picked[qi]
           const locked = choice !== null
           const correctIndex = q.options.findIndex((o) => o.correct)
           const gotIt = locked && q.options[choice].correct
           return (
-            <li key={qi}>
-              <p className="text-[13px] font-heading font-bold text-white leading-snug mb-2">
-                {qi + 1}. {q.question}
+            <li key={qi} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3.5">
+              <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-violet-300">
+                Question {qi + 1} of {questions.length}
               </p>
-              <div className="flex flex-col gap-1.5">
+              <p className="mt-1 text-[13.5px] font-heading font-bold text-white leading-snug">{q.question}</p>
+
+              <div className="mt-3 flex flex-col gap-2">
                 {q.options.map((o, oi) => {
                   const isChoice = choice === oi
                   const tone = !locked
@@ -91,15 +94,19 @@ export default function QuizBlock({ content }: { content: string }) {
                     ? 'border-teal-300/70 bg-teal-500/20 text-white'
                     : isChoice
                     ? 'border-rose-400/70 bg-rose-500/20 text-white'
-                    : 'border-white/10 bg-white/[0.03] text-white/40'
+                    : 'border-white/[0.06] bg-transparent text-white/35'
                   return (
                     <button
                       key={oi}
                       disabled={locked}
                       onClick={() => setPicked((p) => p.map((v, i) => (i === qi ? oi : v)))}
-                      className={`min-h-[44px] w-full flex items-center gap-2 px-3 py-2 rounded-xl border text-left text-[13px] font-body leading-snug transition-colors disabled:cursor-default ${tone}`}
+                      className={`min-h-[44px] w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl border text-left text-[13px] font-body leading-snug transition-colors disabled:cursor-default ${tone}`}
                     >
-                      <span className="w-5 flex-shrink-0 text-center">
+                      <span
+                        className={`w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full text-[11px] font-heading font-bold ${
+                          locked && (o.correct || isChoice) ? '' : 'bg-white/10 text-white/70'
+                        }`}
+                      >
                         {locked && o.correct ? '✅' : locked && isChoice ? '❌' : String.fromCharCode(65 + oi)}
                       </span>
                       <span>{o.text}</span>
@@ -107,17 +114,23 @@ export default function QuizBlock({ content }: { content: string }) {
                   )
                 })}
               </div>
+
               {locked && (
                 <div
                   role="status"
-                  className={`mt-2 px-3 py-2 rounded-xl text-xs font-body leading-relaxed border ${
-                    gotIt ? 'bg-teal-500/10 border-teal-400/30 text-teal-50' : 'bg-rose-500/10 border-rose-400/30 text-rose-50'
+                  className={`mt-3 px-3 py-2.5 rounded-xl border ${
+                    gotIt ? 'bg-teal-500/10 border-teal-400/30' : 'bg-rose-500/10 border-rose-400/30'
                   }`}
                 >
-                  <span className="font-heading font-bold">
-                    {gotIt ? '✅ Correct! ' : `❌ Not quite. The answer is “${q.options[correctIndex].text}”. `}
-                  </span>
-                  {q.explain}
+                  <p className={`text-[13px] font-heading font-extrabold ${gotIt ? 'text-teal-200' : 'text-rose-200'}`}>
+                    {gotIt ? '✅ Correct!' : '❌ Not quite.'}
+                  </p>
+                  {!gotIt && (
+                    <p className="mt-0.5 text-xs font-body text-white/85">
+                      The answer is <span className="font-bold text-white">{q.options[correctIndex].text}</span>.
+                    </p>
+                  )}
+                  {q.explain && <p className="mt-1 text-xs font-body leading-relaxed text-white/70">{q.explain}</p>}
                 </div>
               )}
             </li>
@@ -126,13 +139,14 @@ export default function QuizBlock({ content }: { content: string }) {
       </ol>
 
       {allDone && (
-        <div className="mt-4 p-3 rounded-xl text-center bg-gradient-to-r from-violet-500/20 to-teal-500/20 border border-teal-300/30">
-          <p className="text-sm font-heading font-extrabold text-white">
-            {right === questions.length ? '🌟 Perfect score!' : '🎉 Well done!'} You got {right} of {questions.length} right.
+        <div className="mt-4 p-4 rounded-2xl text-center bg-gradient-to-r from-violet-500/20 to-teal-500/20 border border-teal-300/30">
+          <p className="text-2xl">{right === questions.length ? '🌟' : '🎉'}</p>
+          <p className="mt-1 text-sm font-heading font-extrabold text-white">
+            {right === questions.length ? 'Perfect score!' : 'Well done!'} You got {right} of {questions.length} right.
           </p>
           <button
             onClick={() => setPicked(questions.map(() => null))}
-            className="mt-2 min-h-[40px] px-4 rounded-xl text-xs font-heading font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15"
+            className="mt-3 min-h-[40px] px-4 rounded-xl text-xs font-heading font-bold text-white bg-white/10 hover:bg-white/20 border border-white/15"
           >
             🔁 Try again
           </button>

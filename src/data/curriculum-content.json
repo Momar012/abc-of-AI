@@ -106,7 +106,7 @@
         "id": "learn-1781965222911",
         "title": "💡 How Do We Make Machines Intelligent?",
         "icon": "📖",
-        "body": "Imagine you want to build a **smart room** where the light automatically turns on whenever someone enters. 💡\n\nBut how would the computer know:\n\n- **When** someone enters the room?\n- **When** to turn on the light?\n- **What action** to perform?\n\n\nCould we give the computer instructions to help it make decisions?\n\nWhat if we could give it a **simple rule**?\n\n\n## 📋 A Simple Rule\n\n**IF** someone enters the room\n\n**THEN** turn on the light\n\n\nThis is a simple example of how **rules** can help computers decide what action to perform.\n\nIn the next chapter, you'll explore how rules can be used to build intelligent systems.\n\nAnd the exciting part?\n\n👉 **You'll build these systems yourself on the ABITA playground!**",
+        "body": "Imagine you want to build a **smart room** where the light automatically turns on whenever someone enters. 💡\n\nBut how would the computer know:\n\n- **When** someone enters the room?\n- **When** to turn on the light?\n- **What action** to perform?\n\n\nCould we give the computer instructions to help it make decisions?\n\nWhat if we could give it a **simple rule**?\n\n\n## 📋 A Simple Rule\n\n| IF 👀 | THEN 💡 |\n| --- | --- |\n| Someone enters the room | Turn on the light |\n\n\nThis is a simple example of how **rules** can help computers decide what action to perform.\n\nIn the next chapter, you'll explore how rules can be used to build intelligent systems.\n\nAnd the exciting part?\n\n👉 **You'll build these systems yourself on the ABITA playground!**",
         "tip": ""
       },
       {
