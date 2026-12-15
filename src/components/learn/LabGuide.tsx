@@ -104,7 +104,7 @@ interface Props {
 
 /**
  * A Guided Lab, laid out for a kid working alone:
- *  🎯 Mission — goal, what you'll learn, the problem (folds away once building starts)
+ *  🎯 Mission — goal, what you'll learn, the problem (stays open; the kid can Hide it)
  *  🧭 Build   — the current step big, with 👆 Show me; it ticks itself as the kid builds
  *  🧪 Test it — each Expected Result as 👍/👎; 👎 says what to fix (opens when the build is done)
  *  🎉 Finish  — celebration + what you learned
@@ -126,7 +126,7 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
   const [stuck, setStuck] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [showAllNext, setShowAllNext] = useState(false)
-  /** null = automatic (open until the kid starts building). */
+  /** null = the default: open (the kid can Hide it; it used to fold away after the first step, which hid it). */
   const [problemOpen, setProblemOpen] = useState<boolean | null>(null)
   const [diag, setDiag] = useState<(Diagnosis & { test: number }) | null>(null)
   const sinceRef = useRef(Date.now())
@@ -245,7 +245,7 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
 
   const goal = [parts.intro, parts.goal].filter(Boolean).join('\n\n')
   const goalIsShort = goal && !goal.includes('\n') && goal.length < 220
-  const problemShown = problemOpen ?? count === 0
+  const problemShown = problemOpen ?? true
   // Steps already ticked out of order (e.g. a block connected early) are in "done" — don't list them twice.
   const upcoming = stepsDone ? [] : lines.map((l, i) => ({ l, i })).filter(({ i }) => i > current && !tickedSet.has(i))
   const peek = showAllNext ? upcoming : upcoming.slice(0, PEEK)
