@@ -38,7 +38,7 @@ export const KINDS: Record<GuideKind, KindInfo> = {
   alarm: { names: ['alarm'], label: '🚨 Alarm', menu: 'actions', in: ['alarm-in'] },
   'sensor-temperature': { names: ['temperature sensor', 'temperature'], label: '🌡️ Temperature', menu: 'rule', out: 'sensor-out' },
   'sensor-motion': { names: ['motion sensor', 'motion'], label: '👁️ Motion', menu: 'rule', out: 'sensor-out' },
-  'sensor-light': { names: ['light sensor', 'light level', 'light level sensor'], label: '💡 Light Level', menu: 'rule', out: 'sensor-out' },
+  'sensor-light': { names: ['light sensor', 'light level', 'light level sensor'], label: '💡 Light Sensor', menu: 'rule', out: 'sensor-out' },
   'sensor-humidity': { names: ['humidity sensor', 'humidity'], label: '💧 Humidity', menu: 'rule', out: 'sensor-out' },
   'sensor-text': { names: ['text input', 'text input component', 'text input sensor'], label: '📝 Text Input', menu: 'rule', out: 'sensor-out' },
   condition: { names: ['if condition', 'condition', 'if', 'if gate'], label: '📋 IF Condition', menu: 'rule', out: 'rule-out', in: ['condition-in'] },

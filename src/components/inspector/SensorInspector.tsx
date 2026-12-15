@@ -15,7 +15,7 @@ const SENSOR_EMOJI: Record<string, string> = {
 
 const SENSOR_TITLE: Record<string, string> = {
   temperature: 'Temperature Sensor',
-  light: 'Light Level Sensor',
+  light: 'Light Sensor',
   motion: 'Motion Sensor',
   humidity: 'Humidity Sensor',
   'text-input': 'Text Input',

@@ -7,7 +7,8 @@ import { CURRICULUM } from '@/data/curriculum'
 import type { SensorType } from '@/types/rules'
 import type { StepView } from '@/lib/tour/steps'
 import { readViewport } from '@/lib/tour/steps'
-import { canvasBlocks } from '@/lib/canvas/removeBlocks'
+import { canvasBlocks, removeBlocks } from '@/lib/canvas/removeBlocks'
+import { backupCanvas, clearCanvas } from '@/lib/canvas/canvasBackup'
 
 /**
  * Mini-missions: short do-it-yourself tasks after the Getting Started tour that make kids comfortable with ABITA.
@@ -63,12 +64,12 @@ interface Snapshot {
 }
 
 /** Taken when a mission starts: which blocks already exist, and where the lessons panel is. */
-function snapshot(): Snapshot {
+function snapshot(nodes: string[] = canvasBlocks().map((n) => n.id)): Snapshot {
   const c = useCurriculumStore.getState()
   return {
     blocks: Object.fromEntries((Object.keys(IDS) as Kind[]).map((k) => [k, IDS[k]()])),
     lesson: { m: c.currentModuleId, i: c.currentStepIndex },
-    nodes: canvasBlocks().map((n) => n.id),
+    nodes,
   }
 }
 
@@ -228,7 +229,7 @@ type Menu = keyof typeof MENUS
 const ITEMS: Record<Kind, { menu: Menu; label: string; section: string }> = {
   'sensor-temperature': { menu: 'rule', label: '🌡️ Temperature', section: '📡 Sensors' },
   'sensor-motion': { menu: 'rule', label: '👁️ Motion', section: '📡 Sensors' },
-  'sensor-light': { menu: 'rule', label: '💡 Light Level', section: '📡 Sensors' },
+  'sensor-light': { menu: 'rule', label: '💡 Light Sensor', section: '📡 Sensors' },
   switch: { menu: 'rule', label: '🎚️ Switch', section: '🎚️ Manual Input' },
   condition: { menu: 'rule', label: '📋 IF Condition', section: '🔢 Logic' },
   bulb: { menu: 'actions', label: '💡 Bulb', section: 'ML Actions' },
@@ -577,15 +578,33 @@ export const resolveHint = (h: MissionStep['hint']): StepView => (typeof h === '
 
 export const missionNumber = (id: string) => MISSIONS.findIndex((m) => m.id === id) + 1
 
-/** Begin (or replay) a mission: snapshot the canvas so only new work counts. */
+/** Remove what the kid built in the current mission (called when they leave the mission card). */
+export function tidyMission() {
+  const { activeId, baseline } = useMissionStore.getState()
+  if (!activeId) return
+  // Only blocks added since the mission started: never the kid's own work from before it.
+  const added = missionBlocks(baseline)
+  if (added.length) removeBlocks(added)
+}
+
+/**
+ * Begin (or replay) a mission on a clean screen: the kid's blocks are put aside (they can bring them
+ * back afterwards), the canvas is cleared and the Curriculum sidebar is closed, so there is less to look at.
+ */
 export function startMission(id: string) {
   const m = MISSIONS.find((x) => x.id === id)
   if (!m) return
+  tidyMission() // blocks from the previous mission are not worth keeping
+  const saved = backupCanvas()
+  clearCanvas()
+  useUIStore.setState({ curriculumCollapsed: true })
   pointedKeys.clear() // a fresh attempt has to find things again
   firstSeenAt.clear()
   lessonLeftStart = false
   watchPointer()
-  useMissionStore.getState().start(m.id, snapshot())
+  // The canvas is empty now (React Flow just hasn't re-rendered yet), so no block counts as old.
+  useMissionStore.getState().start(m.id, snapshot([]))
+  if (saved) useUIStore.getState().addToast('🧹 Fresh canvas for your mission! Your blocks are safe. Bring them back when you are done.', 'info')
 }
 
 /** Mission N is open once mission N-1 is done. */

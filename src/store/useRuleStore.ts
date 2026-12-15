@@ -18,7 +18,7 @@ const SENSOR_DEFAULTS: Record<SensorType, Partial<SensorBlock>> = {
 
 const SENSOR_LABELS: Record<SensorType, string> = {
   temperature: '🌡️ Temperature',
-  light:       '💡 Light Level',
+  light:       '💡 Light Sensor',
   motion:      '👁️ Motion',
   humidity:    '💧 Humidity',
   'text-input':'📝 Text Input',

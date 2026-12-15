@@ -162,7 +162,8 @@ export function loadFromLocalStorage(): PersistedState | null {
       })),
       doorBlocks: (parsed.doorBlocks ?? []).map((b) => ({ ...b, isOpen: false })),
       bulbBlocks: (parsed.bulbBlocks ?? []).map((b) => ({ ...b, isOn: false })),
-      sensorBlocks: parsed.sensorBlocks ?? [],
+      // The light sensor used to be called "Light Level": rename blocks that still have that default name.
+      sensorBlocks: (parsed.sensorBlocks ?? []).map((b) => (b.name === '💡 Light Level' ? { ...b, name: '💡 Light Sensor' } : b)),
       switchBlocks: parsed.switchBlocks ?? [],
       conditionBlocks: (parsed.conditionBlocks ?? []).map((b) => ({ ...b, currentOutput: null })),
       logicBlocks: (parsed.logicBlocks ?? []).map((b) => ({ ...b, currentOutput: null })),

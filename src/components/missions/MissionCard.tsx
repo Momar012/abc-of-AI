@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, starsFor, pointsForStars } from '@/store/useMissionStore'
 import { useTourStore } from '@/store/useTourStore'
 import { useUIStore } from '@/store/useUIStore'
-import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, missionBlocks, oldBlocks, doneCount } from '@/lib/missions/missions'
+import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, tidyMission, doneCount } from '@/lib/missions/missions'
 import { removeBlocks } from '@/lib/canvas/removeBlocks'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
@@ -27,63 +27,10 @@ function Stars({ n, size = 'text-xl' }: { n: number; size?: string }) {
 export { Stars }
 
 /** Re-reads a value from the canvas twice a second (block counts change as kids add/delete). */
-function useLive<T>(read: () => T, deps: unknown[] = []): T {
-  const [v, setV] = useState<T>(read)
-  useEffect(() => {
-    const id = window.setInterval(() => setV(read()), 500)
-    setV(read())
-    return () => window.clearInterval(id)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, deps)
-  return v
-}
-
-/** After a mission: nudge the kid to delete what they built, so the next mission starts on a clean canvas. */
-function TidyUp({ activeId }: { activeId: string }) {
-  const count = useLive(() => missionBlocks(useMissionStore.getState().baseline).length, [activeId])
-  if (count === 0) {
-    return (
-      <p className="mt-3 text-xs font-body text-teal-200 bg-teal-500/10 border border-teal-400/25 rounded-lg px-3 py-2">
-        ✨ All tidy! Your mission blocks are gone. Ready for the next mission!
-      </p>
-    )
-  }
-  return (
-    <div className="mt-3 text-left text-xs font-body text-white/75 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
-      <p>🧹 <span className="font-semibold text-white">Keep your canvas tidy!</span> Delete the blocks you used in this mission before the next one.</p>
-      <button
-        onClick={() => removeBlocks(missionBlocks(useMissionStore.getState().baseline))}
-        className="mt-2 w-full py-1.5 rounded-lg font-heading font-bold text-rose-100 bg-rose-500/15 border border-rose-400/30 hover:bg-rose-500/25"
-      >
-        🗑️ Delete my mission blocks ({count})
-      </button>
-    </div>
-  )
-}
-
-/** At the start of a mission: if old blocks are lying around, offer to clear them (tap twice to confirm). */
-function StartFresh({ activeId }: { activeId: string }) {
-  const count = useLive(() => oldBlocks(useMissionStore.getState().baseline).length, [activeId])
-  const [confirming, setConfirming] = useState(false)
-  useEffect(() => setConfirming(false), [activeId])
-  if (count === 0) return null
-  return (
-    <div className="mt-3 text-xs font-body text-white/70 bg-white/5 border border-white/10 rounded-lg px-3 py-2">
-      <p>🧹 Your canvas still has <span className="font-semibold text-white">{count} old block{count === 1 ? '' : 's'}</span>. Start this mission on a clean canvas?</p>
-      <button
-        onClick={() => {
-          if (!confirming) { setConfirming(true); return }
-          removeBlocks(oldBlocks(useMissionStore.getState().baseline))
-          setConfirming(false)
-        }}
-        className={`mt-2 w-full py-1.5 rounded-lg font-heading font-bold border ${
-          confirming ? 'text-white bg-rose-500/60 border-rose-300/60' : 'text-rose-100 bg-rose-500/15 border-rose-400/30 hover:bg-rose-500/25'
-        }`}
-      >
-        {confirming ? `Tap again to delete ${count} block${count === 1 ? '' : 's'}` : '🗑️ Clear canvas'}
-      </button>
-    </div>
-  )
+/** Leave the mission card: the blocks built in this mission go away, so the canvas is clean again. */
+function leaveMission() {
+  tidyMission()
+  useMissionStore.getState().quit()
 }
 
 /** How much of a card placed at `left` (bottom of the screen) would cover blocks, menus or Properties. */
@@ -255,7 +202,7 @@ export default function MissionCard() {
             {minimised ? '▴' : '▾'}
           </button>
           <button
-            onClick={() => useMissionStore.getState().quit()}
+            onClick={leaveMission}
             className="w-7 h-7 rounded-md text-white/40 hover:text-white hover:bg-white/10 text-base leading-none"
             title={wonStars !== null ? 'Close' : 'Close mission (you can start it again from Missions)'}
             aria-label="Close mission"
@@ -306,7 +253,7 @@ export default function MissionCard() {
                   {wonStars < 3 && (
                     <p className="text-[11px] text-white/45 font-body mt-1">Play it again without hints to earn all 10 XP!</p>
                   )}
-                  <TidyUp activeId={mission.id} />
+                  <p className="mt-3 text-[11px] text-white/50 font-body">🧹 Your mission blocks will be cleared when you move on.</p>
                   <div className="flex gap-2 mt-4">
                     {nextMission ? (
                       <button
@@ -318,7 +265,7 @@ export default function MissionCard() {
                     ) : (
                       doneCount(useMissionStore.getState().results) >= MISSION_TOTAL ? (
                         <button
-                          onClick={() => { useMissionStore.getState().quit(); startCurriculum() }}
+                          onClick={() => { leaveMission(); startCurriculum() }}
                           className="flex-1 py-2 rounded-xl text-xs font-heading font-bold text-white bg-gradient-to-r from-violet-500 to-teal-400 hover:shadow-[0_0_14px_rgba(124,58,237,0.5)]"
                         >
                           🧠 Start the curriculum →
@@ -328,7 +275,7 @@ export default function MissionCard() {
                       )
                     )}
                     <button
-                      onClick={() => { useMissionStore.getState().quit(); useMissionStore.getState().openPanel() }}
+                      onClick={() => { leaveMission(); useMissionStore.getState().openPanel() }}
                       className="px-3 py-2 rounded-xl text-xs font-heading font-bold text-white/70 bg-white/8 border border-white/10 hover:bg-white/12"
                     >
                       All missions
@@ -356,7 +303,6 @@ export default function MissionCard() {
                   <p className="text-xs text-white/50 font-body mt-3">
                     <span className="text-teal-300 font-semibold">✅ Success:</span> {mission.success}
                   </p>
-                  <StartFresh activeId={mission.id} />
 
 
                   <div className="flex items-center gap-2 mt-3">

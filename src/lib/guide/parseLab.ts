@@ -275,7 +275,7 @@ function instructionLines(md: string): RawInstruction[] {
       if (inStep >= 0) inStep++
       continue
     }
-    // "Configure the **IF Condition**:" + "**Light Level > 70%**" on the next line → one step.
+    // "Configure the **IF Condition**:" + "**Light Sensor > 70%**" on the next line → one step.
     // Inside a Step, "Observe the result." / "The Alarm should …" just add to the step's line.
     const followUp = inStep > 0 && last && 'line' in last && !ACTION_START.test(plain(body))
     const joining: boolean = !!(joinNext && last && 'line' in last)
@@ -612,7 +612,7 @@ export const isGuidable = (lines: LabLine[]) =>
 
 const ORDINAL = ['', 'first', 'second', 'third', 'fourth']
 
-/** "the second ∧ AND", "the 📋 IF Condition for 💡 Light Level", or just "the 🎚️ Switch". */
+/** "the second ∧ AND", "the 📋 IF Condition for 💡 Light Sensor", or just "the 🎚️ Switch". */
 export function blockWords(kind: GuideKind, n?: number, via?: GuideKind): string {
   const label = KINDS[kind].label
   if (via) return `the ${label} for ${KINDS[via].label}`

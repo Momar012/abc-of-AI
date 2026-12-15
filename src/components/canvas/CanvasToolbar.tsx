@@ -280,7 +280,7 @@ function RuleBasedMenu({ compact }: { compact: boolean }) {
             {/* Sensors */}
             <p className="px-3 pt-1 pb-0.5 text-[10px] text-orange-400/70 font-heading uppercase tracking-wider">📡 Sensors</p>
             <DraggableActionItem blockType="sensor-temperature" label="🌡️ Temperature" onAdd={() => setOpen(false)} />
-            <DraggableActionItem blockType="sensor-light" label="💡 Light Level" onAdd={() => setOpen(false)} />
+            <DraggableActionItem blockType="sensor-light" label="💡 Light Sensor" onAdd={() => setOpen(false)} />
             <DraggableActionItem blockType="sensor-motion" label="👁️ Motion" onAdd={() => setOpen(false)} />
             <DraggableActionItem blockType="sensor-humidity" label="💧 Humidity" onAdd={() => setOpen(false)} />
             <DraggableActionItem blockType="sensor-text" label="📝 Text Input" onAdd={() => setOpen(false)} />

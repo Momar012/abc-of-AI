@@ -32,6 +32,7 @@ import MissionsPanel from '@/components/missions/MissionsPanel'
 import GettingStartedChecklist, { WelcomeVideoModal } from '@/components/onboarding/GettingStartedChecklist'
 import FinishCard from '@/components/tour/FinishCard'
 import MissionCard from '@/components/missions/MissionCard'
+import RestoreBlocksPill from '@/components/missions/RestoreBlocksPill'
 import MilestoneCelebration from '@/components/missions/MilestoneCelebration'
 import TrophyCase from '@/components/missions/TrophyCase'
 import TestResultsModal from '@/components/inspector/TestResultsModal'
@@ -608,6 +609,7 @@ export default function DatasetBuilderPage() {
       <GettingStartedChecklist />
       <WelcomeVideoModal />
       <MissionCard />
+      <RestoreBlocksPill />
       <MilestoneCelebration />
       <TrophyCase />
       <TestResultsModal />
