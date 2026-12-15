@@ -8,6 +8,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { useLabComplete } from '@/store/useLabGuideStore'
 import { parseLab, isGuidable, splitLab } from '@/lib/guide/parseLab'
 import { LearnStepView, LabStepView, ChallengeStepView, TYPE_DOT, TYPE_LABEL } from './StepViews'
+import GlowButton from '@/components/ui/GlowButton'
 
 function SidebarIcon() {
   return (
@@ -72,17 +73,19 @@ function ListOverlay({
 function ChapterList({
   currentModuleId,
   completed,
+  finished,
   onSelect,
 }: {
   currentModuleId: string
   completed: Set<string>
+  finished: string[]
   onSelect: (id: string) => void
 }) {
   return (
     <div className="flex flex-col gap-1">
       {CURRICULUM.map((m) => {
         const done = doneIn(m, completed)
-        const all = done >= m.steps.length
+        const all = done >= m.steps.length || finished.includes(m.id)
         const here = m.id === currentModuleId
         return (
           <button
@@ -152,13 +155,146 @@ function CardList({
   )
 }
 
+// ── Chapter complete ────────────────────────────────────────────────────────
+
+const CONFETTI = ['⭐', '✨', '🎉', '🌟']
+
+/** Shown inside the panel when a chapter is finished: what was done, the path so far, and what's next. */
+function ChapterDone({
+  module,
+  nextModule,
+  completed,
+  finished,
+  onStart,
+  onStay,
+}: {
+  module: CurriculumModule
+  nextModule: CurriculumModule | null
+  completed: Set<string>
+  finished: string[]
+  onStart: () => void
+  onStay: () => void
+}) {
+  const count = (t: 'learn' | 'lab' | 'challenge') => module.steps.filter((s) => s.type === t).length
+  const stats = [
+    { t: 'learn' as const, n: count('learn'), label: 'Learn' },
+    { t: 'lab' as const, n: count('lab'), label: 'Labs' },
+    { t: 'challenge' as const, n: count('challenge'), label: 'Challenges' },
+  ].filter((x) => x.n > 0)
+  const skipped = module.steps.filter((s) => !completed.has(s.id)).length
+  const isDone = (m: CurriculumModule) => finished.includes(m.id) || doneIn(m, completed) >= m.steps.length
+  const chaptersDone = CURRICULUM.filter(isDone).length
+  // Only claim the whole course is done when it really is (kids can jump straight to the last chapter).
+  const allDone = chaptersDone >= CURRICULUM.length
+  const left = CURRICULUM.length - chaptersDone
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      className="absolute inset-0 z-20 flex flex-col bg-[#1a1536]/95 backdrop-blur-md overflow-hidden"
+      role="dialog"
+      aria-label="Chapter complete"
+    >
+      {CONFETTI.concat(CONFETTI, CONFETTI).map((e, i) => (
+        <motion.span
+          key={i}
+          className="pointer-events-none absolute left-1/2 top-20 text-lg"
+          initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
+          animate={{
+            x: Math.cos((i / 12) * Math.PI * 2) * (60 + (i % 3) * 25),
+            y: Math.sin((i / 12) * Math.PI * 2) * (45 + (i % 3) * 20) - 10,
+            opacity: 0,
+            scale: 1.15,
+          }}
+          transition={{ duration: 1.2, ease: 'easeOut' }}
+        >
+          {e}
+        </motion.span>
+      ))}
+
+      <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-8 pb-4 flex flex-col items-center text-center gap-3">
+        <motion.div initial={{ scale: 0.4 }} animate={{ scale: [0.4, 1.2, 1] }} transition={{ duration: 0.6 }} className="text-5xl">
+          {allDone ? '🏆' : module.emoji}
+        </motion.div>
+        <div>
+          <p className="font-heading font-extrabold text-xl text-teal-300">
+            {allDone ? 'You finished the whole curriculum!' : nextModule ? 'Chapter complete!' : 'Last chapter complete!'}
+          </p>
+          <p className="text-sm font-heading font-bold text-white mt-0.5">{module.title}</p>
+        </div>
+
+        {stats.length > 0 && (
+          <div className="w-full flex justify-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10">
+            {stats.map((x) => (
+              <div key={x.t} className="flex items-center gap-1.5">
+                <span className={`w-2 h-2 rounded-full ${TYPE_DOT[x.t]}`} />
+                <span className="text-xs font-heading font-bold text-white/85">{x.n} {x.label}</span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div className="w-full">
+          <div className="flex justify-center gap-1.5" aria-hidden>
+            {CURRICULUM.map((m) => (
+              <span
+                key={m.id}
+                title={m.title}
+                className={`w-3 h-3 rounded-full border ${isDone(m) ? 'bg-teal-400 border-teal-300' : 'border-white/25'} ${m.id === module.id ? 'ring-2 ring-amber-300/70' : ''}`}
+              />
+            ))}
+          </div>
+          <p className="text-xs font-heading font-bold text-white/70 mt-1.5">
+            {chaptersDone} of {CURRICULUM.length} chapters done
+          </p>
+        </div>
+
+        {skipped > 0 && (
+          <p className="text-xs font-body text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-3 py-2">
+            You skipped {skipped} card{skipped === 1 ? '' : 's'}. Open <span className="font-bold">Card ▾</span> at the top any time to go back to them.
+          </p>
+        )}
+
+        {nextModule ? (
+          <div className="w-full text-left rounded-xl p-3 bg-gradient-to-br from-violet-500/15 to-teal-500/10 border border-violet-400/30">
+            <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-violet-300">Up next</p>
+            <p className="text-sm font-heading font-extrabold text-white mt-0.5">{nextModule.emoji} {nextModule.title}</p>
+            <p className="text-xs font-body text-white/60">{nextModule.subtitle}</p>
+          </div>
+        ) : (
+          <p className="text-sm font-body text-white/75">
+            {allDone ? 'Amazing work! ' : `${left} chapter${left === 1 ? '' : 's'} still to finish. `}
+            You can open any chapter from <span className="font-bold">All ▾</span>.
+          </p>
+        )}
+      </div>
+
+      <div className="flex-shrink-0 p-4 border-t border-white/10 flex flex-col gap-2">
+        {nextModule && (
+          <GlowButton size="md" onClick={onStart} className="w-full font-bold">
+            Start {nextModule.title.match(/^\d+\./) ? `Chapter ${nextModule.title.split('.')[0]}` : 'next chapter'} →
+          </GlowButton>
+        )}
+        <button
+          onClick={onStay}
+          className="w-full min-h-[40px] rounded-xl text-xs font-heading font-bold text-white/70 bg-white/5 border border-white/10 hover:bg-white/10"
+        >
+          {nextModule ? 'Stay here' : 'Close'}
+        </button>
+      </div>
+    </motion.div>
+  )
+}
+
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
 export default function CurriculumPanel() {
-  const { currentModuleId, currentStepIndex, completedStepIds, lastStepByModule, goToStep, nextStep, prevStep, markStepComplete, openModule } =
+  const { currentModuleId, currentStepIndex, completedStepIds, lastStepByModule, completedChapters, goToStep, nextStep, prevStep, markStepComplete, openModule, completeChapter } =
     useCurriculumStore()
   const toggleCurriculumPanel = useUIStore((s) => s.toggleCurriculumPanel)
-  const [list, setList] = useState<'chapters' | 'cards' | null>(null)
+  const [list, setList] = useState<'chapters' | 'cards' | 'done' | null>(null)
   const [isNavigating, setIsNavigating] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -192,11 +328,23 @@ export default function CurriculumPanel() {
     setTimeout(() => setIsNavigating(false), 400)
   }
 
-  function handleNextChapter() {
+  /** Last card: the first time a chapter is finished it is celebrated; after that Next Chapter just moves on. */
+  function handleFinishChapter() {
     if (isNavigating) return
-    setIsNavigating(true)
     markStepComplete(currentStep.id)
-    openModule(nextModule!.id, 0)
+    if (!completedChapters.includes(module.id) || !nextModule) {
+      completeChapter(module.id)
+      setList('done')
+      return
+    }
+    goToNextChapter()
+  }
+
+  function goToNextChapter() {
+    if (!nextModule) return
+    setIsNavigating(true)
+    setList(null)
+    openModule(nextModule.id, 0)
     setTimeout(() => setIsNavigating(false), 400)
   }
 
@@ -301,9 +449,22 @@ export default function CurriculumPanel() {
           ← Prev
         </button>
 
-        {isLastStep && nextModule ? (
+        {isLastStep && !nextModule ? (
           <button
-            onClick={handleNextChapter}
+            onClick={handleFinishChapter}
+            data-tour="curriculum-next"
+            disabled={isNavigating}
+            className="flex-1 py-2 rounded-xl text-xs font-heading font-bold transition-all
+              disabled:opacity-30 disabled:cursor-not-allowed
+              bg-gradient-to-r from-amber-500 to-orange-500
+              hover:shadow-[0_0_16px_rgba(245,158,11,0.5)]
+              text-white"
+          >
+            🏁 Finish
+          </button>
+        ) : isLastStep && nextModule ? (
+          <button
+            onClick={handleFinishChapter}
             data-tour="curriculum-next"
             disabled={isNavigating}
             className="flex-1 py-2 rounded-xl text-xs font-heading font-bold transition-all
@@ -338,11 +499,22 @@ export default function CurriculumPanel() {
             key="chapters"
             tour="chapter-list"
             title="📖 All chapters"
-            subtitle={`${CURRICULUM.filter((m) => doneIn(m, completed) >= m.steps.length).length} of ${CURRICULUM.length} chapters done`}
+            subtitle={`${CURRICULUM.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CURRICULUM.length} chapters done`}
             onClose={() => setList(null)}
           >
-            <ChapterList currentModuleId={module.id} completed={completed} onSelect={handleModuleSelect} />
+            <ChapterList currentModuleId={module.id} completed={completed} finished={completedChapters} onSelect={handleModuleSelect} />
           </ListOverlay>
+        )}
+        {list === 'done' && (
+          <ChapterDone
+            key="done"
+            module={module}
+            nextModule={nextModule}
+            completed={completed}
+            finished={completedChapters}
+            onStart={goToNextChapter}
+            onStay={() => setList(null)}
+          />
         )}
         {list === 'cards' && (
           <ListOverlay

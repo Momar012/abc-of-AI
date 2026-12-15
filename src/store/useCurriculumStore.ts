@@ -7,6 +7,8 @@ interface CurriculumState {
   completedStepIds: string[]
   /** The card each chapter was left on, so going back to a chapter resumes there. */
   lastStepByModule: Record<string, number>
+  /** Chapters finished through Next Chapter / Finish (each one is celebrated once). */
+  completedChapters: string[]
   panelWidth: number
 
   goToStep: (index: number) => void
@@ -16,6 +18,7 @@ interface CurriculumState {
   setModule: (moduleId: string) => void
   /** Switch chapter, remembering the card we were on in the old one. */
   openModule: (moduleId: string, stepIndex: number) => void
+  completeChapter: (moduleId: string) => void
   resetModule: (moduleId: string) => void
   setPanelWidth: (w: number) => void
 }
@@ -27,6 +30,7 @@ export const useCurriculumStore = create<CurriculumState>()(
       currentStepIndex: 0,
       completedStepIds: [],
       lastStepByModule: {},
+      completedChapters: [],
       // 240 was too narrow on a Chromebook: lab steps and checks wrapped almost one word a line.
       panelWidth: 300,
 
@@ -62,6 +66,9 @@ export const useCurriculumStore = create<CurriculumState>()(
       resetModule: (moduleId) =>
         set({ currentModuleId: moduleId, currentStepIndex: 0, completedStepIds: [] }),
 
+      completeChapter: (moduleId) =>
+        set((s) => (s.completedChapters.includes(moduleId) ? s : { completedChapters: [...s.completedChapters, moduleId] })),
+
       setPanelWidth: (w) => set({ panelWidth: w }),
     }),
     {
@@ -70,13 +77,14 @@ export const useCurriculumStore = create<CurriculumState>()(
       // v0 started at 240px: widen anyone still that narrow once (the page re-clamps to the screen).
       migrate: (old) => {
         const s = old as Partial<CurriculumState>
-        return { ...s, lastStepByModule: s.lastStepByModule ?? {}, panelWidth: Math.max(s.panelWidth ?? 300, 300) } as CurriculumState
+        return { ...s, lastStepByModule: s.lastStepByModule ?? {}, completedChapters: s.completedChapters ?? [], panelWidth: Math.max(s.panelWidth ?? 300, 300) } as CurriculumState
       },
       partialize: (s) => ({
         currentModuleId: s.currentModuleId,
         currentStepIndex: s.currentStepIndex,
         completedStepIds: s.completedStepIds,
         lastStepByModule: s.lastStepByModule,
+        completedChapters: s.completedChapters,
         panelWidth: s.panelWidth,
       }),
     }
