@@ -42,47 +42,55 @@
   {
     "id": "ch-1781963460308",
     "title": "1. Understanding Intelligence",
-    "subtitle": "Humans and AI",
+    "subtitle": "From Human Intelligence to Artificial Intelligence",
     "emoji": "📚",
     "steps": [
       {
         "type": "learn",
-        "id": "learn-1781964469029",
-        "title": "🧠 What is Intelligence?",
+        "id": "learn-1781966100001",
+        "title": "🤔 What Makes You Intelligent?",
         "icon": "📖",
-        "body": "**Intelligence** is the ability to:\n\n📚 **Learn**\n\n🤔 **Think**\n\n✅ **Make Decisions**\n\n\n\n\nThere are **two types of intelligence** we will learn about in this course:\n\n🧠 **Human Intelligence**\n\n🤖 **Artificial Intelligence (AI)**\n\n\n\n\nLet's explore both!",
+        "body": "Imagine these situations:\n\n🚲 You learn how to **ride a bicycle**.\n\n🧩 You solve a **difficult puzzle**.\n\n☂️ You decide whether to **take an umbrella** before leaving home.\n\n👀 You **recognise your friend** in a crowd.\n\n\nWhat helps you do all these things?\n\n👉 **Your intelligence!**\n\nBut what exactly is intelligence? Let's find out.",
+        "tip": ""
+      },
+      {
+        "type": "learn",
+        "id": "learn-1781964469029",
+        "title": "🧠 What Is Intelligence?",
+        "icon": "📖",
+        "body": "**Intelligence** is the ability to:\n\n📚 **Learn from Experience**\n\n🤔 **Think and Reason**\n\n🧩 **Solve Problems**\n\n✅ **Make Decisions**\n\n\nYou use intelligence every day, often without even realising it!\n\n\nIn this chapter, we will explore:\n\n🧠 **Human Intelligence**\n\n🤖 **Artificial Intelligence (AI)**",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1781964546437",
-        "title": "🧠 Human Intelligence",
+        "title": "🧱 Human Intelligence",
         "icon": "📖",
-        "body": "Human Intelligence helps us:\n\n📚 **Learn from Experience**\n\n🤔 **Think About Situations**\n\n✅ **Make Decisions**\n\n\nLet's see how humans use intelligence every day.\n\n\n\n\n\n\n## 📚 Learn from Experience\n\nImagine you are riding your bicycle.\n\n🚲 One day, you hit a small obstacle and almost fall.\n\nThe next day, when you see the same obstacle, you go around it.\n\n👉 **You learned from your experience.**\n\n\n\n\n\n\n\n## 🤔 Think About Situations\n\nImagine it is raining outside.\n\n🌧️ Before leaving home, you think:\n\n- **Should I take an umbrella?**\n- **What if it rains more?**\n- **Will I get wet?**\n\nAfter thinking about the situation, you prepare accordingly.\n\n👉 **You used intelligence to think before acting.**\n\n\n\n\n\n\n\n## ✅ Make Decisions \n\nImagine you have:\n\n📖 **Homework to complete**\n\n🎮 **A game you want to play**\n\nYou decide to finish your homework first and play later.\n\n👉 **You made a decision.**",
+        "body": "Imagine you're building a tall tower using **LEGO blocks**. Your goal is to build a tower that stands without falling over.\n\n\n## 📚 Learn from Experience\n\nYou build a tall tower, but it keeps falling over.\n\nYou **learn from your experience** that your tower is not stable enough.\n\n\n## 🤔 Think and Reason\n\nYou look closely at your tower and start thinking:\n\n**Why does my tower keep falling? Could it be because the base is too narrow?**\n\n\n## 🧩 Solve Problems\n\nYou think of a possible solution.\n\nWhat if you make the **base wider**? A wider base could provide better support and make your tower more stable.\n\n\n## ✅ Make Decisions\n\nYou **decide** to rebuild your tower with a wider base.\n\nAnd this time, your tower stands tall without falling over! 🎉\n\n\n📚 **Learn** → 🤔 **Think** → 🧩 **Solve** → ✅ **Decide**\n\n\n👉 **That's human intelligence in action!**\n\nYou learned from experience, thought about the situation, found a solution and made a decision.\n\nWe use these abilities together every day, often without even realising it.",
         "tip": ""
       },
       {
         "type": "learn",
-        "id": "learn-1781964800757",
-        "title": "🌟 Human Intelligence Summary",
+        "id": "learn-1781966100002",
+        "title": "🤖 Can Machines Be Intelligent?",
         "icon": "📖",
-        "body": "Every day, humans use intelligence to:\n\n📚 **Learn from Experience**\n\n🤔 **Think About Situations**\n\n✅ **Make Decisions**\n\nWhether we are studying, playing sports, or solving problems, **we use intelligence all the time.**\n",
+        "body": "Humans can learn, solve problems and make decisions.\n\nBut what about **machines**?\n\n\nCan a computer:\n\n🐱 **Recognise a cat** in a picture?\n\n🎬 **Recommend a video** you might enjoy?\n\n📧 **Detect a spam message**?\n\n💬 **Answer your questions**?\n\n\n👉 **Yes! Computers can be designed to perform these tasks.**\n\nThis brings us to something called **Artificial Intelligence (AI)**.",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1781964833789",
-        "title": "🤖 Artificial Intelligence (AI)",
+        "title": "🤖 What Is Artificial Intelligence?",
         "icon": "📖",
-        "body": "**Artificial Intelligence (AI)** is intelligence created by humans.\n\nAI can:\n\n📋 **Follow Instructions**\n\n📚 **Learn from Data**\n\n✅ **Make Decisions or Predictions**\n\n\nLet's see how AI works.\n\n\n\n---\n\n\n\n## 1. 📋 Follow Instructions\n\nImagine you tell a robot:\n\n**\"If the room is dark, turn on the light.\"**\n\nThe robot follows your instruction.\n\n👉 **It is doing exactly what you told it to do.**\n\n\n\n\n\n\n\n## 2.  📚 Learn from Data\n\nImagine an AI sees thousands of pictures of cats.\n\n🐱 🐱 🐱 🐱\n\nOver time, it learns what cats usually look like.\n\n👉 **It learned from data.**\n\n\n\n\n\n\n\n## 3. ✅ Make Decisions or Predictions\n\nImagine you watch cricket videos every day on YouTube.\n\n🏏 🏏 🏏\n\nSoon, YouTube starts recommending more cricket videos.\n\n\n\n👉 **The AI predicts what you might like to watch.**",
+        "body": "**Artificial Intelligence (AI)** is technology that enables machines to perform tasks that normally require **human intelligence**.\n\nLet's explore some examples.\n\n\n## 🐱 Recognising Images\n\nYou can look at a picture and recognise a cat.\n\nAn AI system can also be **trained to recognise cats** in pictures.\n\n\n## 🏏 Making Predictions\n\nImagine you watch cricket videos every day on YouTube.\n\nYouTube's AI can use your **viewing history** to **predict** what videos you might enjoy watching next.\n\n\n## 📧 Making Decisions\n\nWhen you receive an email, an AI system can help **determine** whether it is a normal email or a **spam message**.\n\n\n💡 AI can perform tasks that normally require human intelligence, but it **does not necessarily learn, think or understand things in the same way humans do**.",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1781964939917",
-        "title": "🌟 Artificial Intelligence Summary",
+        "title": "⚖️ Human Intelligence vs Artificial Intelligence",
         "icon": "📖",
-        "body": "AI can:\n\n📋 **Follow Instructions**\n\n📚 **Learn from Data**\n\n✅ **Make Decisions or Predictions**\n\n\nAI can perform some tasks that appear intelligent, but it is created by humans.",
+        "body": "Both humans and AI can perform intelligent tasks, but **they work differently**.\n\n| 🧠 Human Intelligence | 🤖 Artificial Intelligence |\n| --- | --- |\n| Learns from experience | Can learn patterns from data |\n| Thinks and reasons | Processes information using algorithms |\n| Solves problems | Performs tasks it is designed or trained for |\n| Makes decisions | Produces decisions or predictions |\n\n\n💡 **Remember:** AI can perform some tasks that humans perform, but it **does not necessarily work like the human brain**.",
         "tip": ""
       },
       {
@@ -90,15 +98,31 @@
         "id": "learn-1781964976860",
         "title": "🚀 Why Do We Build AI?",
         "icon": "📖",
-        "body": "The goal of AI is to **mimic some parts of human intelligence**.\n\nWhy?\n\n⚡ **To Save Time**\n\n📈 **To Improve Efficiency**\n\n🔍 **To Process Large Amounts of Information**\n\n🤝 **To Help Humans Solve Problems**\n\n\n\n\n\n## 🌟 Remember\n\n🧠 **Humans create AI.**\n\n🤖 **AI helps humans.**\n\n👉 **AI is a tool designed to help us solve problems and make life easier.**",
+        "body": "Imagine you have **10,000 pictures** and need to find every picture that contains a cat. 🐱\n\nHow long would it take you to check every picture yourself?\n\nAn AI system could help you complete this task **much faster**!\n\n\nWe build AI to help us:\n\n⚡ **Save Time**\n\n🎯 **Perform Tasks More Efficiently**\n\n🔍 **Process Large Amounts of Information**\n\n🧩 **Solve Complex Problems**\n\n\nAI can help us perform tasks more efficiently and solve problems in new ways.\n\n👉 **Humans create AI. AI can help humans.**",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1781965222911",
-        "title": "🤔 How Does AI Know What To Do?",
+        "title": "💡 How Do We Make Machines Intelligent?",
         "icon": "📖",
-        "body": "We learned that AI can:\n\n\n- 📋 **Follow Instructions**\n\n- 📚 **Learn from Data**\n\n- ✅ **Make Decisions or Predictions**\n\n\n\n\n| 🧠 Human Intelligence | 🤖 Artificial Intelligence (AI) |\n| --- | --- |\n| Learns from Experience | Learns from Data |\n| Thinks About Situations | Follows Instructions |\n| Makes Decisions | Makes Decisions or Predictions |\n\n\n\n\nBut who teaches AI what to do?\n\n👉 **Humans do!**\n\nAI follows instructions called **rules**.\n\n\n\n🌟 In the next chapter, we will learn how to teach computers using rules.",
+        "body": "Imagine you want to build a **smart room** where the light automatically turns on whenever someone enters. 💡\n\nBut how would the computer know:\n\n- **When** someone enters the room?\n- **When** to turn on the light?\n- **What action** to perform?\n\n\nCould we give the computer instructions to help it make decisions?\n\nWhat if we could give it a **simple rule**?\n\n\n## 📋 A Simple Rule\n\n**IF** someone enters the room\n\n**THEN** turn on the light\n\n\nThis is a simple example of how **rules** can help computers decide what action to perform.\n\nIn the next chapter, you'll explore how rules can be used to build intelligent systems.\n\nAnd the exciting part?\n\n👉 **You'll build these systems yourself on the ABITA playground!**",
+        "tip": ""
+      },
+      {
+        "type": "learn",
+        "id": "learn-1781964800757",
+        "title": "🎉 What Have You Learned?",
+        "icon": "📖",
+        "body": "**Congratulations!** You've completed your first chapter. 🎉\n\nYou now understand:\n\n🧠 What **intelligence** is\n\n🙋 How humans use intelligence in **everyday life**\n\n🤖 What **Artificial Intelligence** is\n\n⚖️ How human intelligence and artificial intelligence **differ**\n\n🚀 **Why** humans build AI systems\n\n\nNow that you understand what AI is, it's time to explore how intelligent systems are built.\n\n👉 **See you in Chapter 2: Rule-Based AI!**",
+        "tip": ""
+      },
+      {
+        "type": "learn",
+        "id": "learn-1781966100003",
+        "title": "📝 Check Your Understanding",
+        "icon": "📝",
+        "body": "Let's see what you remember from this chapter! Tap an answer to check it.\n\n```quiz\nQ: Your LEGO tower keeps falling, and you realise it is not stable enough. Which ability are you using?\n- Making a decision\n* Learning from experience\n- Using artificial intelligence\n= You saw the tower fall and learned from it that it isn't stable enough.\n\nQ: You wonder whether your LEGO tower keeps falling because its base is too narrow. What are you doing?\n* Thinking and reasoning\n- Following a fixed instruction\n- Making a random guess\n= Asking \"why does it keep falling?\" means you're thinking about the cause.\n\nQ: You come up with the idea of making the tower's base wider. Which ability are you using?\n- Recognising images\n- Remembering instructions\n* Solving problems\n= A wider base is a solution to the falling-tower problem.\n\nQ: Which of these is an example of AI?\n- An ordinary light switch\n- A pencil\n* A system trained to recognise cats in pictures\n= It does a task that normally needs human intelligence; a switch and a pencil can't.\n\nQ: YouTube recommends cricket videos based on your viewing history. What is the AI doing?\n* Predicting what you might enjoy\n- Playing cricket\n- Feeling excited about cricket\n= It uses what you watched before to guess what you'll want to watch next.\n\nQ: Does AI necessarily think and understand things in the same way humans do?\n- Yes\n* No\n= AI can do some human tasks, but it doesn't think or understand the way people do.\n\nQ: Why do humans build AI systems?\n- Because AI never makes mistakes\n* To help perform tasks and solve problems\n- Because computers have feelings\n= AI can make mistakes and has no feelings; we build it to help us.\n```",
         "tip": ""
       }
     ]

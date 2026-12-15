@@ -3,6 +3,7 @@
 import React, { useState } from 'react'
 import WelcomeVideo from '@/components/onboarding/WelcomeVideo'
 import { isYouTubeLine } from '@/lib/onboarding/config'
+import QuizBlock from './QuizBlock'
 
 export function renderInline(text: string): React.ReactNode[] {
   const parts = text.split(/(\*\*[^*]+\*\*)/)
@@ -236,8 +237,13 @@ export default function SimpleContent({ body, className = '' }: Props) {
 
   segments.forEach((seg, i) => {
     if (seg.kind === 'fenced') {
+      // ```quiz fences are interactive "Check your understanding" questions.
       nodes.push(
-        <DiagramBlock key={`fence-${i}`} label={seg.label} content={seg.content} />
+        seg.label === 'quiz' ? (
+          <QuizBlock key={`quiz-${i}`} content={seg.content} />
+        ) : (
+          <DiagramBlock key={`fence-${i}`} label={seg.label} content={seg.content} />
+        )
       )
     } else {
       processNormalLines(seg.lines, nodes, renderInline)
