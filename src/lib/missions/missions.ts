@@ -327,6 +327,9 @@ const CHAPTER_2 = CURRICULUM.find((m) => m.title.trim().startsWith('2.')) ?? CUR
 /** Mission 5 target: the first Challenge card of Chapter 2 (Challenge Lab 1, card 5), found with the card list. */
 const TARGET_SLIDE = Math.max(0, CHAPTER_2?.steps.findIndex((s) => s.type === 'challenge') ?? 4)
 const TARGET_TITLE = CHAPTER_2?.steps[TARGET_SLIDE]?.title.replace(/^[^A-Za-z0-9]+/, '') ?? 'Challenge Lab 1'
+/** Plain names for kids: "Chapter 2: Rule-Based AI" (not "2. Rule-Based AI") and "Card 5: Challenge Lab 1: …". */
+const CHAPTER_2_NAME = `Chapter 2: ${(CHAPTER_2?.title ?? 'Rule-Based AI').replace(/^\s*\d+\.\s*/, '')}`
+const TARGET_CARD = `Card ${TARGET_SLIDE + 1}: ${TARGET_TITLE}`
 const lessonsOpen = () => visible('[data-tour="curriculum-next"]')
 const inChapter2 = () => useCurriculumStore.getState().currentModuleId === CHAPTER_2?.id
 const onTargetSlide = () => inChapter2() && useCurriculumStore.getState().currentStepIndex === TARGET_SLIDE
@@ -353,29 +356,29 @@ const ALL_MISSIONS: MissionDef[] = [
         hint: { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Click the **🧠 brain** on the left to open the **Curriculum**.' },
       },
       {
-        text: `Open ${CHAPTER_2?.title ?? 'Chapter 2'}.`,
+        text: `Open ${CHAPTER_2_NAME}.`,
         isDone: () => inChapter2(),
         hint: () =>
           !lessonsOpen()
             ? { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the **Curriculum** first: click the **🧠 brain**.' }
             : visible('[data-tour="chapter-list"]') && CHAPTER_2
-            ? { target: `[data-tour="chapter-${CHAPTER_2.id}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Here it is: **${CHAPTER_2.title}**. Click it!` }
+            ? { target: `[data-tour="chapter-${CHAPTER_2.id}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Here it is: **${CHAPTER_2_NAME}**. Click it!` }
             : { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: 'Click **All ▾** to see all the chapters.' },
       },
       {
-        text: `Open ${TARGET_TITLE}.`,
+        text: `Open ${TARGET_CARD}.`,
         isDone: () => onTargetSlide(),
         hint: () => {
           if (!lessonsOpen()) return { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the **Curriculum** first: click the **🧠 brain**.' }
-          if (!inChapter2()) return { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Pick **${CHAPTER_2?.title ?? 'Chapter 2'}** first: click **All ▾**.` }
+          if (!inChapter2()) return { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Pick **${CHAPTER_2_NAME}** first: click **All ▾**.` }
           if (visible('[data-tour="card-list"]')) {
-            return { target: `[data-tour="card-${TARGET_SLIDE}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `The 🟠 orange dot means Challenge.\n\nClick **card ${TARGET_SLIDE + 1}: ${TARGET_TITLE}**.` }
+            return { target: `[data-tour="card-${TARGET_SLIDE}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `The 🟠 orange dot means Challenge.\n\nClick **${TARGET_CARD}**.` }
           }
           return { target: '[data-tour="card-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: 'Click **Card ▾** to see every card in this chapter.' }
         },
       },
     ],
-    success: `${TARGET_TITLE} is open. Your turn to build it on your own!`,
+    success: `${TARGET_CARD} is open. Your turn to build it on your own!`,
     check: (b) => {
       // If they happened to start on that card already, they have to navigate away and back.
       const s = snap(b)
