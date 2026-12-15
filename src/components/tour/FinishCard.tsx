@@ -66,17 +66,24 @@ export default function FinishCard() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            className="relative glass-card max-w-sm w-full max-h-full overflow-y-auto p-5 sm:p-7 text-center"
+            // Wide screens (every Chromebook): two columns, so both buttons show without scrolling.
+            // Narrow screens: one column, scrolling only as a last resort.
+            className="relative glass-card max-w-sm md:max-w-3xl w-full max-h-full overflow-y-auto p-5 sm:p-7 [@media(max-height:640px)]:p-5 text-center md:grid md:grid-cols-2 md:gap-7 md:items-center"
           >
-            <div className="text-6xl mb-3">🧭</div>
-            <h2 className="font-heading font-extrabold text-2xl text-white mb-1">You&apos;re ready to build!</h2>
-            <p className="text-cyan-300 font-heading font-bold mb-3">Step 2 done · you earned the ABITA Explorer badge</p>
-            <div className="mb-4"><JourneySteps at="missions" compact /></div>
-            <p className="text-white/70 font-body text-sm leading-relaxed mb-5">
-              You can build and run blocks, change their properties, move around the canvas, and find
-              your way through the chapters and cards.
-            </p>
+            {/* Left: the celebration */}
+            <div className="md:text-left">
+              <div className="text-6xl [@media(max-height:640px)]:text-4xl mb-3 [@media(max-height:640px)]:mb-2">🧭</div>
+              <h2 className="font-heading font-extrabold text-2xl text-white mb-1">You&apos;re ready to build!</h2>
+              <p className="text-cyan-300 font-heading font-bold mb-3 [@media(max-height:640px)]:mb-2">Step 2 done · you earned the ABITA Explorer badge</p>
+              <div className="mb-4 [@media(max-height:640px)]:mb-3 md:[&_ol]:justify-start"><JourneySteps at="missions" compact /></div>
+              <p className="text-white/70 font-body text-sm leading-relaxed mb-5 md:mb-0">
+                You can build and run blocks, change their properties, move around the canvas, and find
+                your way through the chapters and cards.
+              </p>
+            </div>
 
+            {/* Right: what to do next */}
+            <div>
             {/* Next step: the missions chapter (Become an ABITA Pro), or straight to lessons */}
             {MISSIONS[0] && (
               <div className="rounded-2xl p-4 mb-3 text-left bg-gradient-to-br from-amber-500/15 to-orange-500/5 border border-amber-400/30">
@@ -105,6 +112,7 @@ export default function FinishCard() {
               Your <span className="text-cyan-300 font-semibold">🚀 Getting Started</span> list stays in the bottom-right corner.
               You can always come back to it.
             </p>
+            </div>
           </motion.div>
         </motion.div>
       )}
