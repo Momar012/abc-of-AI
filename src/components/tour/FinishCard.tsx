@@ -7,12 +7,11 @@ import { useUIStore } from '@/store/useUIStore'
 import GlowButton from '@/components/ui/GlowButton'
 import { MISSIONS, MISSION_TOTAL, startMission } from '@/lib/missions/missions'
 import { MAX_POINTS } from '@/lib/missions/milestones'
-import JourneySteps from '@/components/onboarding/JourneySteps'
 import { openCurriculum } from '@/store/useOnboardingStore'
 
 const CONFETTI = ['🎉', '✨', '⭐', '💡', '🎊', '🌟', '🧠', '🚀']
 
-/** Celebration after the last Getting Started step: badge + hand-off to the lessons. */
+/** After the last Getting Started step: a small "done so far → next" card with one clear action. */
 export default function FinishCard() {
   const justFinished = useTourStore((s) => s.justFinished)
   const dismissFinish = useTourStore((s) => s.dismissFinish)
@@ -34,6 +33,16 @@ export default function FinishCard() {
       }))
     )
   }, [justFinished])
+
+  const hasMissions = !!MISSIONS[0]
+  const rows: { label: string; sub?: string; state: 'done' | 'next' | 'later' }[] = [
+    { label: '🎬 Welcome video', state: 'done' },
+    { label: '🧭 Getting Started tour', state: 'done' },
+    ...(hasMissions
+      ? [{ label: `🎯 ${MISSION_TOTAL} Missions`, sub: `Learn your tools · up to ${MAX_POINTS} XP`, state: 'next' as const }]
+      : []),
+    { label: '🧠 Curriculum', state: hasMissions ? 'later' : 'next' },
+  ]
 
   const close = () => {
     dismissFinish()
@@ -66,53 +75,71 @@ export default function FinishCard() {
             animate={{ scale: 1, y: 0 }}
             exit={{ scale: 0.9 }}
             transition={{ type: 'spring', stiffness: 320, damping: 24 }}
-            // Wide screens (every Chromebook): two columns, so both buttons show without scrolling.
-            // Narrow screens: one column, scrolling only as a last resort.
-            className="relative glass-card max-w-sm md:max-w-3xl w-full max-h-full overflow-y-auto p-5 sm:p-7 [@media(max-height:640px)]:p-5 text-center md:grid md:grid-cols-2 md:gap-7 md:items-center"
+            // One small column on every screen; scrolls only as a last resort on very short screens.
+            className="relative glass-card max-w-sm w-full max-h-full overflow-y-auto p-6 [@media(max-height:640px)]:p-4 text-center"
           >
-            {/* Left: the celebration */}
-            <div className="md:text-left">
-              <div className="text-6xl [@media(max-height:640px)]:text-4xl mb-3 [@media(max-height:640px)]:mb-2">🧭</div>
-              <h2 className="font-heading font-extrabold text-2xl text-white mb-1">You&apos;re ready to build!</h2>
-              <p className="text-cyan-300 font-heading font-bold mb-3 [@media(max-height:640px)]:mb-2">Step 2 done · you earned the ABITA Explorer badge</p>
-              <div className="mb-4 [@media(max-height:640px)]:mb-3 md:[&_ol]:justify-start"><JourneySteps at="missions" compact /></div>
-              <p className="text-white/70 font-body text-sm leading-relaxed mb-5 md:mb-0">
-                You can build and run blocks, change their properties, move around the canvas, and find
-                your way through the chapters and cards.
-              </p>
-            </div>
+            {/* What just happened */}
+            <div className="text-5xl [@media(max-height:640px)]:text-3xl">🧭</div>
+            <h2 className="mt-2 font-heading font-extrabold text-xl text-white">You&apos;re ready to build!</h2>
+            <p className="mt-1 text-xs font-heading font-bold text-cyan-300">🏅 ABITA Explorer badge earned</p>
 
-            {/* Right: what to do next */}
-            <div>
-            {/* Next step: the missions chapter (Become an ABITA Pro), or straight to lessons */}
-            {MISSIONS[0] && (
-              <div className="rounded-2xl p-4 mb-3 text-left bg-gradient-to-br from-amber-500/15 to-orange-500/5 border border-amber-400/30">
-                <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-amber-300">Step 3 of 3 · last one!</p>
-                <p className="font-heading font-extrabold text-white text-lg mt-0.5">🎯 Become an ABITA Pro</p>
-                <p className="text-xs text-white/65 font-body mt-1 leading-relaxed">
-                  Get to know your tools! {MISSION_TOTAL} short missions teach you how ABITA works, so building AI
-                  later is easy. Earn up to <span className="text-amber-200 font-bold">{MAX_POINTS} XP</span> and the 🎯 Mission Master badge.
-                </p>
-                <GlowButton
-                  size="lg"
-                  onClick={() => { dismissFinish(); startMission(MISSIONS[0].id) }}
-                  className="w-full mt-3"
+            {/* Done so far → next */}
+            <ol className="mt-5 [@media(max-height:640px)]:mt-3 flex flex-col gap-1.5 text-left font-heading">
+              {rows.map((r) => (
+                <li
+                  key={r.label}
+                  className={`flex items-center gap-3 px-3 py-2 rounded-xl border ${
+                    r.state === 'next'
+                      ? 'bg-amber-500/15 border-amber-300/50'
+                      : 'border-transparent'
+                  }`}
                 >
-                  🎯 Start Mission 1
-                </GlowButton>
-              </div>
+                  <span
+                    className={`w-6 h-6 flex-shrink-0 flex items-center justify-center rounded-full text-xs font-bold ${
+                      r.state === 'done'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : r.state === 'next'
+                          ? 'bg-amber-400 text-slate-900'
+                          : 'bg-white/5 text-white/30'
+                    }`}
+                  >
+                    {r.state === 'done' ? '✓' : r.state === 'next' ? '▶' : '○'}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span className={`block text-sm ${r.state === 'later' ? 'text-white/40' : r.state === 'next' ? 'text-white font-extrabold' : 'text-white/75'}`}>
+                      {r.label}
+                    </span>
+                    {r.sub && <span className="block text-[11px] text-amber-200/80 font-body">{r.sub}</span>}
+                  </span>
+                  {r.state !== 'later' && (
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider ${r.state === 'next' ? 'text-amber-300' : 'text-emerald-300/70'}`}
+                    >
+                      {r.state === 'next' ? 'Next' : 'Done'}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ol>
+
+            {/* One clear action, one way out */}
+            {hasMissions ? (
+              <GlowButton size="lg" onClick={() => { dismissFinish(); startMission(MISSIONS[0].id) }} className="w-full mt-5 [@media(max-height:640px)]:mt-3">
+                🎯 Start Mission 1
+              </GlowButton>
+            ) : (
+              <GlowButton size="lg" onClick={close} className="w-full mt-5 [@media(max-height:640px)]:mt-3">
+                🧠 Open the Curriculum
+              </GlowButton>
             )}
-            <button
-              onClick={close}
-              className="w-full py-2.5 rounded-xl text-sm font-heading font-bold text-white/70 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
-            >
-              🧠 Skip for now, go to the Curriculum
-            </button>
-            <p className="mt-3 text-[11px] text-white/45 font-body">
-              Your <span className="text-cyan-300 font-semibold">🚀 Getting Started</span> list stays in the bottom-right corner.
-              You can always come back to it.
-            </p>
-            </div>
+            {hasMissions && (
+              <button
+                onClick={close}
+                className="mt-2 min-h-[36px] px-3 text-xs font-heading font-bold text-white/50 hover:text-white/80 transition-colors"
+              >
+                Skip to the Curriculum
+              </button>
+            )}
           </motion.div>
         </motion.div>
       )}
