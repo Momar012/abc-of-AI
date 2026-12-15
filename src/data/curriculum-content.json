@@ -8,65 +8,33 @@
       {
         "type": "learn",
         "id": "learn-1782813300194",
-        "title": "🚀 Learn AI by Building Real Applications",
+        "title": "🚀 Your AI Learning Journey",
         "icon": "📖",
-        "body": "https://youtu.be/e8BmyLMyjhI\n\n# 📖 Welcome to ABITA\n\n**ABITA** is a visual AI learning platform where you don't just learn about AI...\n\n👉 **You build it.**\n\nInstead of only reading lessons, you'll create **real AI systems** step by step.",
-        "tip": ""
-      },
-      {
-        "type": "learn",
-        "id": "learn-1782813909398",
-        "title": "🚀 Learn by Doing with ABITA",
-        "icon": "📖",
-        "body": "https://www.youtube.com/watch?v=3AGViZcLJnU\n\nUnlike traditional courses, you won't only watch videos or read lessons.\n\nWith **ABITA**, you'll learn by building **real AI applications**.\n\nEvery lesson becomes an **interactive application** that you can **export and share**.\n\nEvery chapter includes hands-on activities where you'll:\n\n\n- 🛠️ Build\n- 🧪 Experiment\n- 🤖 Train AI models\n- 📊 Test your AI\n- 🚀 Export and share your applications",
-        "tip": ""
-      },
-      {
-        "type": "learn",
-        "id": "learn-1782813439981",
-        "title": "🛠️ Every Lesson Becomes a Real Application",
-        "icon": "📖",
-        "body": "As you progress through the curriculum, you'll build exciting **AI-powered applications**.\n\n\n# 🚀 Projects You'll Build\n\n- 🤖 AI that recognises **Cats and Dogs**\n- 📧 AI that detects **Spam Messages**\n- 🚦 AI that recognises **Cars and Bikes**\n- 🦁 AI that identifies **Wild Animals**\n- 🍎 AI that sorts **Fruits**\n- 🌱 **Smart Greenhouse** Automation\n- 🏫 **Smart Classroom** Controller\n- 🚪 **Smart Security** System\n- 😊 AI that understands **Positive and Negative Text**\n- 💬 Your own **AI Chat Application**\n\n\nEvery new chapter teaches you a **new AI skill**, and every skill helps you build **smarter AI applications**.",
-        "tip": ""
-      },
-      {
-        "type": "learn",
-        "id": "learn-1782813649975",
-        "title": "🎯 Your Goal",
-        "icon": "📖",
-        "body": "By the end of this journey, you won't just know **what AI is**...\n\nYou'll know **how AI systems are built**, because **you'll have built them yourself**.",
-        "tip": ""
-      },
-      {
-        "type": "learn",
-        "id": "learn-1782200167405",
-        "title": "👋 Welcome to the AI Literacy Journey",
-        "icon": "📖",
-        "body": "Artificial Intelligence is changing the world, but before we can build AI systems, we first need to understand how they work.\n\nIn this curriculum, you will learn AI step by step, from the very beginning to modern AI systems.",
-        "tip": ""
-      },
-      {
-        "type": "learn",
-        "id": "learn-1782200380408",
-        "title": "💡What You Will Learn",
-        "icon": "📖",
-        "body": "# 🧠 Human Intelligence vs Artificial Intelligence\n\n\n\nDiscover what intelligence is and how humans learn, think, solve problems, and make decisions.\n\nExplore how Artificial Intelligence was inspired by human intelligence and compare how humans and machines solve problems differently.\n\n\n\n\n\n# 📖 The First AI Systems: Rule-Based AI\n\n\n\nLearn how early AI systems worked using rules such as **IF**, **AND**, **OR**, and **NOT**.\n\n🧪 **Build Rule-Based Systems in ABITA**\n\nCreate smart systems such as alarms, doors, fans, lights, and automated rooms using rules.\n\n\n\n\n\n# 📖 Why Rule-Based AI Has Limitations\n\n\n\nDiscover the challenges of rule-based systems and why they struggle with complex real-world problems.\n\n🧪 **Test the Limits of Rule-Based AI**\n\nBuild rule-based systems in **ABITA** and explore situations where rules start to fail.\n\n\n\n\n\n# 📖 Modern AI: Machine Learning\n\n\n\nLearn how modern AI systems learn from examples instead of following fixed rules.\n\nUnderstand why Machine Learning became the foundation of today's AI systems.\n\n🧪 **Train AI Models in ABITA**\n\nTeach AI systems by providing examples instead of writing rules.\n\n\n\n\n\n# 📖 Data and AI Models\n\n\n\nLearn how data helps AI discover patterns and make predictions.\n\nExplore different types of data and understand how AI models learn from them.\n\n🧪 **Build and Improve AI Models**\n\nCreate datasets, train image models, train text models, test their performance, and improve their accuracy.\n\n",
+        "body": "Think of this curriculum as your **interactive AI learning book**. 📖\n\nJust like a book, it is organised into **chapters** that introduce you to new concepts, one step at a time.\n\nBut there's something different about this book!\n\nYou won't just read about AI. You'll:\n\n🛠️ **Apply** what you learn through hands-on projects\n\n🧪 **Experiment** with your ideas\n\n🏆 **Solve** exciting practical challenges\n\n\n👉 **You'll learn AI by building AI!**",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1782200533310",
-        "title": "🎯 Learn by Doing",
+        "title": "🧭 How Will You Learn?",
         "icon": "📖",
-        "body": "Throughout this curriculum, you will find:\n\n- **Mini Lessons** to build your understanding of AI concepts.\n- **Guided Labs** that show you exactly how to use AI tools in ABITA.\n- **Challenge Labs** where you apply your knowledge independently.\n\n\n\nBy the end of this journey, you will not only understand how AI works, but you will also be able to **collect data, train models, test AI systems, and improve their performance using ABITA**.",
+        "body": "Throughout this curriculum, you'll experience **three types of learning activities**.\n\n\n## 📘 Micro-Lessons (Learn)\n\nExplore new AI concepts through **short, simple explanations** and examples.\n\n\n## 🛠️ Guided Labs (Apply)\n\nFollow **step-by-step instructions** to apply the concepts you've learned by building practical projects in ABITA.\n\n\n## 🏆 Challenge Labs (Challenge Yourself)\n\nUse what you've learned to **solve problems independently** and come up with your own solutions.",
+        "tip": ""
+      },
+      {
+        "type": "learn",
+        "id": "learn-1782200380408",
+        "title": "💡 What Will You Learn?",
+        "icon": "📖",
+        "body": "Throughout this journey, you'll discover:\n\n🧠 What **intelligence** is and how **AI** works\n\n📋 How to build intelligent systems using **rules and logic**\n\n📊 How machines **learn from data**\n\n🗂️ How to create **datasets** and **train your own AI models**\n\n🎯 How AI makes **predictions**, why it makes **mistakes** and how to **improve** it\n\n💬 How **Large Language Models** work\n\n🚀 How to build **intelligent applications** that solve real-world problems\n\n\n🌟 **You'll gradually progress from understanding the basics of AI to building your own AI applications.**\n\n\n## 🎬 Watch: Your AI Journey\n\nhttps://www.youtube.com/watch?v=e8BmyLMyjhI",
         "tip": ""
       },
       {
         "type": "learn",
         "id": "learn-1782200627277",
-        "title": "🤖 Your Journey into AI",
+        "title": "🎯 Make the Most of Your Learning Journey",
         "icon": "📖",
-        "body": "Every AI system was inspired by intelligence.\nLet's start by exploring what intelligence really is.\n\n\n🚀 See you in **Chapter 1: Understanding Intelligence.**",
+        "body": "This curriculum has been carefully designed so that **each chapter builds upon what you've learned before**.\n\n\n## ✅ Get the Most Out of Your Learning\n\n📚 Follow the chapters **in order**\n\n📘 Complete **all micro-lessons and guided labs**\n\n🏆 Attempt **every practical challenge**\n\n🧪 **Experiment** with your projects and learn from your mistakes\n\n⏳ Take your time and focus on **understanding** rather than simply completing activities\n\n\n## 🔁 Your Learning Cycle\n\n📘 **Learn** → 🛠️ **Apply** → 🏆 **Challenge** → 🔁 **Repeat**\n\n\n⚠️ Remember, **every activity has a purpose**. Skipping activities may make it harder to understand concepts in later chapters.\n\n🎯 The goal isn't just to complete the curriculum. It's to become **confident in understanding and building AI**.\n\n\n🚀 **Ready? Let's begin your AI learning journey!**",
         "tip": ""
       }
     ]
