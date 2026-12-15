@@ -324,10 +324,11 @@ function findBlockMission(o: { id: string; emoji: string; title: string; kind: K
 // ── curriculum (Mission 5) ───────────────────────────────────────────────────
 
 const CHAPTER_2 = CURRICULUM.find((m) => m.title.trim().startsWith('2.')) ?? CURRICULUM[2]
-const SLIDE_15 = 14 // zero-based
+/** Mission 5 target: Slide 5 of Chapter 2 (zero-based index), a few clicks in. */
+const TARGET_SLIDE = 4
 const lessonsOpen = () => visible('[data-tour="curriculum-next"]')
 const inChapter2 = () => useCurriculumStore.getState().currentModuleId === CHAPTER_2?.id
-const onSlide15 = () => inChapter2() && useCurriculumStore.getState().currentStepIndex === SLIDE_15
+const onTargetSlide = () => inChapter2() && useCurriculumStore.getState().currentStepIndex === TARGET_SLIDE
 let lessonLeftStart = false
 
 // ── the missions ─────────────────────────────────────────────────────────────
@@ -359,29 +360,29 @@ const ALL_MISSIONS: MissionDef[] = [
             : { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: ['[data-tour="lesson-panel"]'], text: 'Click the chapter name to see all the chapters.' },
       },
       {
-        text: 'Navigate to Slide 15.',
-        isDone: () => onSlide15(),
+        text: `Navigate to Slide ${TARGET_SLIDE + 1}.`,
+        isDone: () => onTargetSlide(),
         hint: () => {
           const c = useCurriculumStore.getState()
           if (!lessonsOpen()) return { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the Curriculum first: click the 🧠 brain.' }
           if (!inChapter2()) return { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: ['[data-tour="lesson-panel"]'], text: 'Pick Chapter 2 first: click the chapter name.' }
-          const forward = c.currentStepIndex < SLIDE_15
+          const forward = c.currentStepIndex < TARGET_SLIDE
           return {
             target: forward ? '[data-tour="curriculum-next"]' : '[data-tour="curriculum-prev"]',
             gesture: 'tap',
             prefer: 'side',
             avoid: ['[data-tour="lesson-panel"]'],
-            text: `You are on slide ${c.currentStepIndex + 1}. Press ${forward ? 'Next →' : '← Prev'} until the number says 15.`,
+            text: `You are on slide ${c.currentStepIndex + 1}. Press ${forward ? 'Next →' : '← Prev'} until the number says ${TARGET_SLIDE + 1}.`,
           }
         },
       },
     ],
-    success: 'Chapter 2, Slide 15 is open.',
+    success: `Chapter 2, Slide ${TARGET_SLIDE + 1} is open.`,
     check: (b) => {
-      // If they happened to start on Chapter 2 / Slide 15 already, they have to navigate away and back.
+      // If they happened to start on Chapter 2 / the target slide already, they have to navigate away and back.
       const s = snap(b)
-      const startedThere = !!s && s.lesson.m === CHAPTER_2?.id && s.lesson.i === SLIDE_15
-      if (!onSlide15()) { lessonLeftStart = true; return false }
+      const startedThere = !!s && s.lesson.m === CHAPTER_2?.id && s.lesson.i === TARGET_SLIDE
+      if (!onTargetSlide()) { lessonLeftStart = true; return false }
       return !startedThere || lessonLeftStart
     },
   },
