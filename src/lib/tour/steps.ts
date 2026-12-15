@@ -79,6 +79,23 @@ export function readViewport(): { x: number; y: number; zoom: number } | null {
   return { x: m.e, y: m.f, zoom: m.a }
 }
 
+/** "Line them up" drop spot: where the Bulb should sit, right in front of the Switch. */
+const ZONE_W = 190
+const ZONE_H = 170
+/** Gap from the Switch's centre to the spot's centre, in canvas units. */
+const LINE_UP_GAP = 270
+
+/** Screen centre of the drop spot (stored as an offset from the Switch). */
+function zoneCentre(baseline: unknown) {
+  const d = baseline as { dx: number; dy: number } | null
+  const sel = nodeSel(tourSwitch()?.id)
+  const el = sel ? document.querySelector(sel) : null
+  if (!d || !el) return null
+  const r = el.getBoundingClientRect()
+  const zoom = readViewport()?.zoom ?? 1
+  return { x: r.left + r.width / 2 + d.dx * zoom, y: r.top + r.height / 2 + d.dy * zoom, zoom }
+}
+
 /** "Open the menu, then drag the item" — one step whose view follows the menu state. */
 function addBlockStep(opts: {
   id: string
@@ -159,8 +176,8 @@ const seen = { chapters: false, hand: false }
 
 // ── the Getting Started tour ─────────────────────────────────────────────────────────────
 // Two objectives, every step serves one:
-//  A. Build and run: add, wire, run, change a property, move with the ✋ Hand tool, zoom (steps 1–8).
-//  B. Find my way in the Curriculum: chapters → open one → Next / Prev (steps 9–12).
+//  A. Build and run: add, line up, wire, run, change a property, move with the ✋ Hand tool, zoom (steps 1–9).
+//  B. Find my way in the Curriculum: chapters → open one → Next / Prev (steps 10–13).
 
 export const TOUR_STEPS: TourStep[] = [
   addBlockStep({
@@ -194,6 +211,96 @@ export const TOUR_STEPS: TourStep[] = [
     refKey: 'bulbId',
     blockType: 'bulb',
   }),
+
+  {
+    id: 'line-up',
+    emoji: '📐',
+    title: 'Line them up',
+    onEnter: () => useUIStore.getState().setCanvasTool('select'),
+    // Pick the spot in front of the Switch (same row, to its right, with a gap), kept on screen.
+    capture: () => {
+      const swSel = nodeSel(tourSwitch()?.id)
+      const sw = swSel ? document.querySelector(swSel) : null
+      const canvas = document.querySelector('[data-tour="canvas"]')
+      if (!sw || !canvas) return null
+      const r = sw.getBoundingClientRect()
+      const cr = canvas.getBoundingClientRect()
+      const c = {
+        left: Math.max(cr.left, 0),
+        top: Math.max(cr.top, 0),
+        right: Math.min(cr.right, window.innerWidth),
+        bottom: Math.min(cr.bottom, window.innerHeight),
+      }
+      const z = readViewport()?.zoom ?? 1
+      const cx = r.left + r.width / 2
+      const cy = r.top + r.height / 2
+      const ideal = { x: cx + LINE_UP_GAP * z, y: cy }
+      const bSel = nodeSel(tourBulb()?.id)
+      const br = bSel ? document.querySelector(bSel)?.getBoundingClientRect() : undefined
+      const hw = (ZONE_W / 2) * z
+      const hh = (ZONE_H / 2) * z
+
+      // Things the spot must not sit on: the switch, the bulb (so there is always a drag to do),
+      // the zoom buttons, the toolbar.
+      const blockers = [
+        r,
+        br,
+        document.querySelector('.react-flow__controls')?.getBoundingClientRect(),
+        document.querySelector('[data-tour="menu-rule"]')?.closest('.glass-panel')?.getBoundingClientRect(),
+      ].filter((b): b is DOMRect => !!b)
+      const hits = (p: { x: number; y: number }) =>
+        blockers.some((b) => p.x + hw > b.left - 16 && p.x - hw < b.right + 16 && p.y + hh > b.top - 16 && p.y - hh < b.bottom + 16)
+
+      // As close to "right in front of the Switch" as the screen allows.
+      let best: { x: number; y: number } | null = null
+      let bestScore = Infinity
+      for (let x = c.left + hw + 16; x <= c.right - hw - 16; x += 16) {
+        for (let y = c.top + hh + 16; y <= c.bottom - hh - 16; y += 16) {
+          const p = { x, y }
+          if (hits(p)) continue
+          const score = Math.abs(x - ideal.x) + Math.abs(y - ideal.y) * 3 + (x < cx + 140 * z ? 600 : 0)
+          if (score < bestScore) { bestScore = score; best = p }
+        }
+      }
+      const spot = best ?? ideal
+      // Remember it relative to the Switch (in canvas units), so it survives the canvas auto-fitting or moving.
+      return { dx: (spot.x - cx) / z, dy: (spot.y - cy) / z }
+    },
+    recaptureIf: (baseline) => {
+      const s = zoneCentre(baseline)
+      const canvas = document.querySelector('[data-tour="canvas"]')
+      const bSel = nodeSel(tourBulb()?.id)
+      if (bSel && document.querySelector(bSel)?.classList.contains('dragging')) return false
+      if (!s || !canvas) return false
+      const c = canvas.getBoundingClientRect()
+      const hw = (ZONE_W / 2) * s.zoom
+      const hh = (ZONE_H / 2) * s.zoom
+      return (
+        s.x - hw < Math.max(c.left, 0) || s.x + hw > Math.min(c.right, window.innerWidth) ||
+        s.y - hh < Math.max(c.top, 0) || s.y + hh > Math.min(c.bottom, window.innerHeight)
+      )
+    },
+    view: ({ isTouch }, baseline) => {
+      const s = zoneCentre(baseline)
+      const zone = s ? { x: s.x, y: s.y, w: ZONE_W * s.zoom, h: ZONE_H * s.zoom } : undefined
+      return {
+        target: nodeSel(tourBulb()?.id),
+        gesture: 'drag',
+        dragToPoint: s ? { x: s.x, y: s.y } : undefined,
+        zone,
+        avoid: [nodeSel(tourSwitch()?.id)],
+        text: `Tidy canvases are easier to build on!\n\n**${isTouch ? 'Press, hold and drag' : 'Click, hold and drag'}** the **Bulb** into the glowing spot, **in front of the Switch**.`,
+      }
+    },
+    isDone: (baseline) => {
+      const s = zoneCentre(baseline)
+      const sel = nodeSel(tourBulb()?.id)
+      const el = sel ? document.querySelector(sel) : null
+      if (!s || !el || el.classList.contains('dragging')) return false
+      const r = el.getBoundingClientRect()
+      return Math.hypot(r.left + r.width / 2 - s.x, r.top + r.height / 2 - s.y) < 55 * s.zoom
+    },
+  },
 
   {
     id: 'connect',
@@ -306,7 +413,7 @@ export const TOUR_STEPS: TourStep[] = [
         target: '[data-tour="canvas"]',
         gesture: 'pan',
         avoid: ['.react-flow__controls'],
-        text: `Now drag anywhere, even over your blocks, to slide the canvas.`,
+        text: `Now **${isTouch ? 'press, hold and drag' : 'click, hold and drag'}** anywhere, even over your blocks, to slide the canvas.`,
       }
     },
     // They picked the Hand tool, then slid the canvas.
