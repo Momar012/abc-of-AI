@@ -458,7 +458,7 @@ export const TOUR_STEPS: TourStep[] = [
         target: '[data-tour="chapter-picker"]',
         gesture: 'tap',
         prefer: 'side',
-        text: `Your lessons are split into chapters. ${isTouch ? 'Tap' : 'Click'} the chapter name to see all of them.`,
+        text: `Your lessons are split into chapters. This is the one you are in. ${isTouch ? 'Tap' : 'Click'} it (All ▾) to see all of them.`,
       }),
     isDone: () => !!document.querySelector('[data-tour="chapter-list"]'),
   },
@@ -491,7 +491,7 @@ export const TOUR_STEPS: TourStep[] = [
         gesture: 'none',
         info: true,
         prefer: 'side',
-        text: `Each chapter is a set of cards. The number on the right shows which card you are on: card ${c.currentStepIndex + 1} of ${total}. The bar fills up as you go.`,
+        text: `Each chapter is a set of cards. This shows which card you are on: card ${c.currentStepIndex + 1} of ${total}. The bar fills up as you go. ${isTouch ? 'Tap' : 'Click'} it any time to see every card and jump to one.`,
       })
     },
     isDone: () => false,

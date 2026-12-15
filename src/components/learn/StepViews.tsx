@@ -33,7 +33,7 @@ export function LearnStepView({ step }: { step: LearnStep }) {
           {step.icon}
         </div>
         <div>
-          <p className="text-[10px] font-heading font-bold text-violet-300 uppercase tracking-wider mb-0.5">
+          <p data-tour="lesson-type" className="text-[11px] font-heading font-bold text-violet-300 uppercase tracking-wider mb-0.5">
             Learn
           </p>
           <h3 className="text-sm font-heading font-extrabold text-white leading-snug">
@@ -66,7 +66,7 @@ export function LabStepView({ step, preview = false }: { step: LabStep; preview?
           {step.icon}
         </div>
         <div>
-          <p className="text-[10px] font-heading font-bold text-teal-300 uppercase tracking-wider mb-0.5">
+          <p data-tour="lesson-type" className="text-[11px] font-heading font-bold text-teal-300 uppercase tracking-wider mb-0.5">
             Guided Lab
           </p>
           <h3 className="text-sm font-heading font-extrabold text-white leading-snug">
@@ -104,7 +104,7 @@ export function ChallengeStepView({ step }: { step: ChallengeStep }) {
           {step.icon}
         </div>
         <div>
-          <p className="text-[10px] font-heading font-bold text-amber-300 uppercase tracking-wider mb-0.5">
+          <p data-tour="lesson-type" className="text-[11px] font-heading font-bold text-amber-300 uppercase tracking-wider mb-0.5">
             Challenge
           </p>
           <h3 className="text-sm font-heading font-extrabold text-white leading-snug">
