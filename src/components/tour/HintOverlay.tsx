@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import type { StepView } from '@/lib/tour/steps'
 import Spotlight, { placeBubble, useTrackedBoxes } from './Spotlight'
+import BubbleText from './BubbleText'
 
 /** A 💡 hint: spotlight + ghost hand on the target, with the hint text in a bubble beside it.
  *  Used by mission hints and Guided Lab "👆 Show me". Never blocks clicks except the bubble's ×.
@@ -41,7 +42,7 @@ export default function HintOverlay({
         className="fixed z-[10004] pointer-events-none glass-card border border-cyan-400/40 px-3 py-2 shadow-2xl flex items-start gap-2"
         style={{ ...placeBubble(boxes.targetBox, boxes.avoidBox, 64, view.prefer), width: 'min(320px, calc(100vw - 32px))' }}
       >
-        <p className="flex-1 text-sm font-body text-cyan-50">💡 {view.text}</p>
+        <p className="flex-1 text-sm font-body text-cyan-50 whitespace-pre-line">💡 <BubbleText text={view.text} /></p>
         {onClose && (
           <button
             type="button"

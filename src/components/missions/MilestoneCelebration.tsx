@@ -118,7 +118,7 @@ export default function MilestoneCelebration() {
                   <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-violet-300">Up next</p>
                   <p className="font-heading font-extrabold text-white text-lg mt-0.5">🧠 Start the Curriculum</p>
                   <p className="text-xs text-white/70 font-body mt-1 leading-relaxed">
-                    You know your tools now. Time to build real AI! Your lessons are in the 🧠 Curriculum on the left. Start with the first card.
+                    You know your tools now. Time to build real AI! Everything is in the 🧠 Curriculum on the left. Start with the first card.
                   </p>
                 </div>
                 <GlowButton size="lg" onClick={() => { close(); startCurriculum() }} className="w-full">

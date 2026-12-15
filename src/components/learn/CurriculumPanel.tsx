@@ -6,6 +6,9 @@ import { CURRICULUM, CurriculumModule } from '@/data/curriculum'
 import { useCurriculumStore } from '@/store/useCurriculumStore'
 import { useUIStore } from '@/store/useUIStore'
 import { useLabComplete } from '@/store/useLabGuideStore'
+import { useTourStore } from '@/store/useTourStore'
+import { useMissionStore } from '@/store/useMissionStore'
+import { claimContents, onSkipContents, takeContentsRequest, onRequestContents, notePickedChapter } from '@/lib/curriculum/contents'
 import { parseLab, isGuidable, splitLab } from '@/lib/guide/parseLab'
 import { LearnStepView, LabStepView, ChallengeStepView, TYPE_DOT, TYPE_LABEL } from './StepViews'
 import GlowButton from '@/components/ui/GlowButton'
@@ -72,11 +75,16 @@ function ListOverlay({
 
 function ChapterList({
   currentModuleId,
+  currentStepIndex,
+  fresh,
   completed,
   finished,
   onSelect,
 }: {
   currentModuleId: string
+  currentStepIndex: number
+  /** Brand-new student: the chip says Start instead of Continue. */
+  fresh: boolean
   completed: Set<string>
   finished: string[]
   onSelect: (id: string) => void
@@ -100,14 +108,29 @@ function ChapterList({
             <div className="min-w-0 flex-1">
               <p className="text-[13px] font-heading font-bold text-white leading-snug">{m.title}</p>
               <p className="text-[11px] font-body text-white/55 truncate">{m.subtitle}</p>
-              {here && <p className="text-[11px] font-heading font-bold text-violet-300 mt-0.5">📍 You are here</p>}
+              {here && (
+                <p className="text-[11px] font-heading font-bold text-violet-300 mt-0.5 truncate">
+                  📍 Card {currentStepIndex + 1}
+                  {m.steps[currentStepIndex] ? ` · ${m.steps[currentStepIndex].title}` : ''}
+                </p>
+              )}
             </div>
-            <span
-              className={`flex-shrink-0 text-[11px] font-heading font-bold ${all ? 'text-teal-300' : done > 0 ? 'text-white/60' : 'text-white/35'}`}
-              title={`${done} of ${m.steps.length} cards done`}
-            >
-              {all ? '✓ Done' : `${done}/${m.steps.length}`}
-            </span>
+            {here ? (
+              // The whole row is the tap target (it closes the list on your card); the chip says what tapping does.
+              <span
+                data-tour="contents-continue"
+                className="flex-shrink-0 h-8 px-2.5 inline-flex items-center rounded-lg text-[11px] font-heading font-bold text-white bg-gradient-to-r from-violet-500 to-teal-400"
+              >
+                {fresh ? 'Start ▶' : 'Continue ▶'}
+              </span>
+            ) : (
+              <span
+                className={`flex-shrink-0 text-[11px] font-heading font-bold ${all ? 'text-teal-300' : done > 0 ? 'text-white/60' : 'text-white/35'}`}
+                title={`${done} of ${m.steps.length} cards done`}
+              >
+                {all ? '✓ Done' : `${done}/${m.steps.length}`}
+              </span>
+            )}
           </button>
         )
       })}
@@ -138,6 +161,7 @@ function CardList({
         return (
           <button
             key={s.id}
+            data-tour={`card-${i}`}
             ref={here ? currentRef : undefined}
             onClick={() => onSelect(i)}
             className={`flex items-center gap-2.5 px-3 py-2 rounded-lg text-left transition-colors border ${
@@ -298,6 +322,18 @@ export default function CurriculumPanel() {
   const [isNavigating, setIsNavigating] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
+  // Like a book: the first time the panel appears in a visit, it opens on the Contents.
+  // (Not while the tour or a mission is running: they guide the panel themselves.)
+  useEffect(() => {
+    const first = claimContents()
+    const busy = useTourStore.getState().status === 'active' || !!useMissionStore.getState().activeId
+    // The tour can ask for the Contents too (it teaches the chapter list right after the 🧠).
+    if (takeContentsRequest() || (first && !busy)) setList('chapters')
+    const offSkip = onSkipContents(() => setList((l) => (l === 'chapters' ? null : l)))
+    const offOpen = onRequestContents(() => setList('chapters'))
+    return () => { offSkip(); offOpen() }
+  }, [])
+
   const module = CURRICULUM.find((m) => m.id === currentModuleId) ?? CURRICULUM[0]
   const totalSteps = module.steps.length
   const currentStep = module.steps[currentStepIndex] ?? module.steps[0]
@@ -357,10 +393,13 @@ export default function CurriculumPanel() {
 
   /** Picking a chapter resumes on the card it was left on (card 1 if it's new). */
   function handleModuleSelect(id: string) {
+    notePickedChapter(id)
     setList(null)
     if (id === currentModuleId) return
     const m = CURRICULUM.find((x) => x.id === id)
-    const saved = lastStepByModule[id] ?? 0
+    // A finished chapter opens like re-reading a book: from its first card, not where it was left (the last card).
+    const finished = !!m && (completedChapters.includes(id) || doneIn(m, completed) >= m.steps.length)
+    const saved = finished ? 0 : lastStepByModule[id] ?? 0
     openModule(id, Math.min(saved, (m?.steps.length ?? 1) - 1))
   }
 
@@ -498,11 +537,14 @@ export default function CurriculumPanel() {
           <ListOverlay
             key="chapters"
             tour="chapter-list"
-            title="📖 All chapters"
+            title="📖 Contents"
             subtitle={`${CURRICULUM.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CURRICULUM.length} chapters done`}
             onClose={() => setList(null)}
           >
-            <ChapterList currentModuleId={module.id} completed={completed} finished={completedChapters} onSelect={handleModuleSelect} />
+            <ChapterList
+              currentModuleId={module.id}
+              currentStepIndex={currentStepIndex}
+              fresh={completedStepIds.length === 0 && currentModuleIndex <= 0 && currentStepIndex === 0} completed={completed} finished={completedChapters} onSelect={handleModuleSelect} />
           </ListOverlay>
         )}
         {list === 'done' && (

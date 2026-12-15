@@ -324,12 +324,14 @@ function findBlockMission(o: { id: string; emoji: string; title: string; kind: K
 // ── curriculum (Mission 5) ───────────────────────────────────────────────────
 
 const CHAPTER_2 = CURRICULUM.find((m) => m.title.trim().startsWith('2.')) ?? CURRICULUM[2]
-/** Mission 5 target: Card 5 of Chapter 2 (zero-based index), a few clicks in. */
-const TARGET_SLIDE = 4
+/** Mission 5 target: the first Challenge card of Chapter 2 (Challenge Lab 1, card 5), found with the card list. */
+const TARGET_SLIDE = Math.max(0, CHAPTER_2?.steps.findIndex((s) => s.type === 'challenge') ?? 4)
+const TARGET_TITLE = CHAPTER_2?.steps[TARGET_SLIDE]?.title.replace(/^[^A-Za-z0-9]+/, '') ?? 'Challenge Lab 1'
 const lessonsOpen = () => visible('[data-tour="curriculum-next"]')
 const inChapter2 = () => useCurriculumStore.getState().currentModuleId === CHAPTER_2?.id
 const onTargetSlide = () => inChapter2() && useCurriculumStore.getState().currentStepIndex === TARGET_SLIDE
 let lessonLeftStart = false
+const AVOID_PANEL = ['[data-tour="lesson-panel"]']
 
 // ── the missions ─────────────────────────────────────────────────────────────
 
@@ -340,46 +342,42 @@ const ALL_MISSIONS: MissionDef[] = [
   findBlockMission({ id: 'm04-find-fan', emoji: '🌀', title: 'Find the Fan', kind: 'fan', name: 'Fan' }),
 
   {
+    // Id kept so earlier results still count. The tour now teaches the lessons; this practises it alone.
     id: 'm05-explore-curriculum',
-    emoji: '🧠',
-    title: 'Explore the Curriculum',
+    emoji: '🏆',
+    title: 'Find your first Challenge',
     steps: [
       {
         text: 'Open the Curriculum.',
         isDone: () => lessonsOpen(),
-        hint: { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Click the 🧠 brain on the left to open the Curriculum.' },
+        hint: { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Click the **🧠 brain** on the left to open the **Curriculum**.' },
       },
       {
-        text: 'Find Chapter 2.',
-        isDone: () => (CHAPTER_2 ? pointedAt(`chapter-${CHAPTER_2.id}`) : false) || inChapter2(),
+        text: `Open ${CHAPTER_2?.title ?? 'Chapter 2'}.`,
+        isDone: () => inChapter2(),
         hint: () =>
           !lessonsOpen()
-            ? { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the Curriculum first: click the 🧠 brain.' }
+            ? { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the **Curriculum** first: click the **🧠 brain**.' }
             : visible('[data-tour="chapter-list"]') && CHAPTER_2
-            ? { target: `[data-tour="chapter-${CHAPTER_2.id}"]`, gesture: 'tap', prefer: 'side', avoid: ['[data-tour="lesson-panel"]'], text: `Here it is: ${CHAPTER_2.title}. Click it!` }
-            : { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: ['[data-tour="lesson-panel"]'], text: 'Click the chapter (All ▾) to see all the chapters.' },
+            ? { target: `[data-tour="chapter-${CHAPTER_2.id}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Here it is: **${CHAPTER_2.title}**. Click it!` }
+            : { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: 'Click **All ▾** to see all the chapters.' },
       },
       {
-        text: `Go to Card ${TARGET_SLIDE + 1}.`,
+        text: `Open ${TARGET_TITLE}.`,
         isDone: () => onTargetSlide(),
         hint: () => {
-          const c = useCurriculumStore.getState()
-          if (!lessonsOpen()) return { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the Curriculum first: click the 🧠 brain.' }
-          if (!inChapter2()) return { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: ['[data-tour="lesson-panel"]'], text: 'Pick Chapter 2 first: click the chapter (All ▾).' }
-          const forward = c.currentStepIndex < TARGET_SLIDE
-          return {
-            target: forward ? '[data-tour="curriculum-next"]' : '[data-tour="curriculum-prev"]',
-            gesture: 'tap',
-            prefer: 'side',
-            avoid: ['[data-tour="lesson-panel"]'],
-            text: `You are on card ${c.currentStepIndex + 1}. Press ${forward ? 'Next →' : '← Prev'} until it says Card ${TARGET_SLIDE + 1}.`,
+          if (!lessonsOpen()) return { target: '[data-tour="curriculum-open"]', gesture: 'tap', text: 'Open the **Curriculum** first: click the **🧠 brain**.' }
+          if (!inChapter2()) return { target: '[data-tour="chapter-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `Pick **${CHAPTER_2?.title ?? 'Chapter 2'}** first: click **All ▾**.` }
+          if (visible('[data-tour="card-list"]')) {
+            return { target: `[data-tour="card-${TARGET_SLIDE}"]`, gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: `The 🟠 orange dot means Challenge.\n\nClick **card ${TARGET_SLIDE + 1}: ${TARGET_TITLE}**.` }
           }
+          return { target: '[data-tour="card-picker"]', gesture: 'tap', prefer: 'side', avoid: AVOID_PANEL, text: 'Click **Card ▾** to see every card in this chapter.' }
         },
       },
     ],
-    success: `Chapter 2, Card ${TARGET_SLIDE + 1} is open.`,
+    success: `${TARGET_TITLE} is open. Your turn to build it on your own!`,
     check: (b) => {
-      // If they happened to start on Chapter 2 / the target slide already, they have to navigate away and back.
+      // If they happened to start on that card already, they have to navigate away and back.
       const s = snap(b)
       const startedThere = !!s && s.lesson.m === CHAPTER_2?.id && s.lesson.i === TARGET_SLIDE
       if (!onTargetSlide()) { lessonLeftStart = true; return false }

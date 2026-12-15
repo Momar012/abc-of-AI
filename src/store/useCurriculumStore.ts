@@ -1,5 +1,6 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
+import { CURRICULUM } from '@/data/curriculum'
 
 interface CurriculumState {
   currentModuleId: string
@@ -26,7 +27,8 @@ interface CurriculumState {
 export const useCurriculumStore = create<CurriculumState>()(
   persist(
     (set) => ({
-      currentModuleId: 'ch1-teach-an-ai',
+      // New students start at the beginning of the book (saved progress keeps its own place).
+      currentModuleId: CURRICULUM[0]?.id ?? 'ch1-teach-an-ai',
       currentStepIndex: 0,
       completedStepIds: [],
       lastStepByModule: {},

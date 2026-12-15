@@ -4,6 +4,7 @@ import { useUIStore } from '@/store/useUIStore'
 import { useCurriculumStore } from '@/store/useCurriculumStore'
 import { useTourStore } from '@/store/useTourStore'
 import { CURRICULUM } from '@/data/curriculum'
+import { requestContents, lastPickedChapter, clearPickedChapter } from '@/lib/curriculum/contents'
 
 export type Gesture = 'tap' | 'drag' | 'dblclick' | 'pinch' | 'pan' | 'none'
 
@@ -52,6 +53,7 @@ export interface TourStep {
 // ── helpers ──────────────────────────────────────────────────────────────────
 
 const refs = () => useTourStore.getState().refs
+/** Rename step: wait until they stop typing before moving on. */
 const renameWatch = { name: '', at: 0 }
 
 function tourSwitch() {
@@ -76,20 +78,6 @@ export function readViewport(): { x: number; y: number; zoom: number } | null {
   const m = new DOMMatrixReadOnly(t)
   return { x: m.e, y: m.f, zoom: m.a }
 }
-
-/** Screen centre of the move-bulb drop spot (stored as an offset from the Switch). */
-function zoneCentre(baseline: unknown) {
-  const d = baseline as { dx: number; dy: number } | null
-  const sel = nodeSel(tourSwitch()?.id)
-  const el = sel ? document.querySelector(sel) : null
-  if (!d || !el) return null
-  const r = el.getBoundingClientRect()
-  const zoom = readViewport()?.zoom ?? 1
-  return { x: r.left + r.width / 2 + d.dx * zoom, y: r.top + r.height / 2 + d.dy * zoom, zoom }
-}
-
-const ZONE_W = 190
-const ZONE_H = 170
 
 /** "Open the menu, then drag the item" — one step whose view follows the menu state. */
 function addBlockStep(opts: {
@@ -123,14 +111,14 @@ function addBlockStep(opts: {
           dragTo: '[data-tour="canvas"]',
           prefer: 'side',
           text: isTouch
-            ? `Press and hold ${opts.itemLabel}, then drag it onto the canvas. (Tapping it works too!)`
-            : `Drag ${opts.itemLabel} onto the canvas. (Clicking it works too!)`,
+            ? `Press and hold **${opts.itemLabel}**, then drag it onto the canvas. (Tapping it works too!)`
+            : `Drag **${opts.itemLabel}** onto the canvas. (Clicking it works too!)`,
         }
       }
       return {
         target: opts.menuSel,
         gesture: 'tap',
-        text: `${isTouch ? 'Tap' : 'Click'} ${opts.menuLabel} to open the block menu.`,
+        text: `${isTouch ? 'Tap' : 'Click'} **${opts.menuLabel}** to open the block menu.`,
       }
     },
     isDone: (baseline) => {
@@ -152,7 +140,7 @@ function lessonsClosedView(isTouch: boolean): StepView {
   return {
     target: '[data-tour="curriculum-open"]',
     gesture: 'tap',
-    text: `${isTouch ? 'Tap' : 'Click'} the 🧠 brain on the left to open your lessons.`,
+    text: `${isTouch ? 'Tap' : 'Click'} the **🧠 brain** on the left to open the **Curriculum**.`,
   }
 }
 
@@ -162,7 +150,17 @@ function whenLessonsOpen(isTouch: boolean, v: StepView): StepView {
   return lessonsOpen() ? { ...v, avoid: [...(v.avoid ?? []), '[data-tour="lesson-panel"]'] } : lessonsClosedView(isTouch)
 }
 
+// ── lessons: the tour walks through the first chapter, the start of the book ──
+
+const FIRST_CHAPTER = CURRICULUM[0]
+const listOpen = (name: 'chapter-list' | 'card-list') => !!document.querySelector(`[data-tour="${name}"]`)
+/** Each step only counts once the kid has actually seen / used the thing (so they learn where it is). */
+const seen = { chapters: false, hand: false }
+
 // ── the Getting Started tour ─────────────────────────────────────────────────────────────
+// Two objectives, every step serves one:
+//  A. Build and run: add, wire, run, change a property, move with the ✋ Hand tool, zoom (steps 1–8).
+//  B. Find my way in the Curriculum: chapters → open one → Next / Prev (steps 9–12).
 
 export const TOUR_STEPS: TourStep[] = [
   addBlockStep({
@@ -198,113 +196,6 @@ export const TOUR_STEPS: TourStep[] = [
   }),
 
   {
-    id: 'move-bulb',
-    emoji: '✋',
-    title: 'Move a block',
-    onEnter: () => useUIStore.getState().setCanvasTool('select'),
-    // Pick a free spot next to the Switch and remember it in canvas coordinates.
-    capture: () => {
-      const swSel = nodeSel(tourSwitch()?.id)
-      const sw = swSel ? document.querySelector(swSel) : null
-      const canvas = document.querySelector('[data-tour="canvas"]')
-      if (!sw || !canvas) return null
-      const r = sw.getBoundingClientRect()
-      const cr = canvas.getBoundingClientRect()
-      // Only the part of the canvas actually on screen.
-      const c = {
-        left: Math.max(cr.left, 0),
-        top: Math.max(cr.top, 0),
-        right: Math.min(cr.right, window.innerWidth),
-        bottom: Math.min(cr.bottom, window.innerHeight),
-        width: 0,
-        height: 0,
-      }
-      c.width = c.right - c.left
-      c.height = c.bottom - c.top
-      const z = readViewport()?.zoom ?? 1
-      const cx = r.left + r.width / 2
-      const cy = r.top + r.height / 2
-      const bSel = nodeSel(tourBulb()?.id)
-      const bEl = bSel ? document.querySelector(bSel) : null
-      const br = bEl?.getBoundingClientRect()
-      const bulbAt = br ? { x: br.left + br.width / 2, y: br.top + br.height / 2 } : null
-      const hw = (ZONE_W / 2) * z
-      const hh = (ZONE_H / 2) * z
-
-      // Things the spot must not sit on: the switch, the zoom buttons, the toolbar.
-      const blockers = [
-        r,
-        document.querySelector('.react-flow__controls')?.getBoundingClientRect(),
-        document.querySelector('[data-tour="menu-rule"]')?.closest('.glass-panel')?.getBoundingClientRect(),
-      ].filter((b): b is DOMRect => !!b)
-      const hits = (p: { x: number; y: number }) =>
-        blockers.some(
-          (b) => p.x + hw > b.left - 16 && p.x - hw < b.right + 16 && p.y + hh > b.top - 16 && p.y - hh < b.bottom + 16
-        )
-      const distFromBulb = (p: { x: number; y: number }) => (bulbAt ? Math.hypot(p.x - bulbAt.x, p.y - bulbAt.y) : 9999)
-
-      // Scan the visible canvas for free spots; prefer one ~300px from the switch,
-      // and the bulb must actually travel to get there.
-      let best: { x: number; y: number } | null = null
-      let bestScore = Infinity
-      for (const minTravel of [220, 140]) {
-        for (let x = c.left + hw + 16; x <= c.right - hw - 16; x += 24) {
-          for (let y = c.top + hh + 16; y <= c.bottom - hh - 16; y += 24) {
-            const p = { x, y }
-            if (hits(p) || distFromBulb(p) < minTravel) continue
-            // Right of the switch reads best (wire flows left → right, like the lessons).
-            const score =
-              Math.abs(Math.hypot(x - cx, y - cy) - 300 * z) + Math.abs(y - cy) * 0.3 + (x < cx + 120 * z ? 200 : 0)
-            if (score < bestScore) { bestScore = score; best = p }
-          }
-        }
-        if (best) break
-      }
-      const spot = best ?? { x: c.left + c.width / 2, y: c.top + c.height / 2 }
-      // Remember it relative to the Switch (in canvas units), so it survives the canvas auto-fitting or moving.
-      return { dx: (spot.x - cx) / z, dy: (spot.y - cy) / z }
-    },
-    recaptureIf: (baseline) => {
-      const s = zoneCentre(baseline)
-      const canvas = document.querySelector('[data-tour="canvas"]')
-      const bSel = nodeSel(tourBulb()?.id)
-      if (bSel && document.querySelector(bSel)?.classList.contains('dragging')) return false
-      if (!s || !canvas) return false
-      const c = canvas.getBoundingClientRect()
-      const hw = (ZONE_W / 2) * s.zoom
-      const hh = (ZONE_H / 2) * s.zoom
-      return (
-        s.x - hw < Math.max(c.left, 0) || s.x + hw > Math.min(c.right, window.innerWidth) ||
-        s.y - hh < Math.max(c.top, 0) || s.y + hh > Math.min(c.bottom, window.innerHeight)
-      )
-    },
-    view: ({ isTouch }, baseline) => {
-      const s = zoneCentre(baseline)
-      const zone = s ? { x: s.x, y: s.y, w: ZONE_W * s.zoom, h: ZONE_H * s.zoom } : undefined
-      return {
-        target: nodeSel(tourBulb()?.id),
-        gesture: 'drag',
-        dragToPoint: s ? { x: s.x, y: s.y } : undefined,
-        zone,
-        avoid: [nodeSel(tourSwitch()?.id)],
-        text: isTouch
-          ? 'Blocks can move! Press and hold the Bulb, then slide it into the glowing “Drop here” spot.'
-          : 'Blocks can move! Click and hold the Bulb, then drag it into the glowing “Drop here” spot and let go.',
-      }
-    },
-    isDone: (baseline) => {
-      const s = zoneCentre(baseline)
-      const sel = nodeSel(tourBulb()?.id)
-      const el = sel ? document.querySelector(sel) : null
-      if (!s || !el || el.classList.contains('dragging')) return false
-      const r = el.getBoundingClientRect()
-      const dx = r.left + r.width / 2 - s.x
-      const dy = r.top + r.height / 2 - s.y
-      return Math.hypot(dx, dy) < 55 * s.zoom
-    },
-  },
-
-  {
     id: 'connect',
     emoji: '🔗',
     title: 'Connect the blocks',
@@ -317,7 +208,7 @@ export const TOUR_STEPS: TourStep[] = [
         gesture: 'drag',
         dragTo: to ?? undefined,
         avoid: [nodeSel(tourSwitch()?.id), nodeSel(tourBulb()?.id)],
-        text: `Blocks talk through their dots. ${isTouch ? 'Put your finger on' : 'Grab'} the green dot on the Switch and drag a wire to the dot on the Bulb.`,
+        text: `Blocks talk through their dots. ${isTouch ? 'Put your finger on' : 'Grab'} the **green dot** on the Switch and drag a wire to the dot on the Bulb.`,
       }
     },
     isDone: () => {
@@ -336,7 +227,7 @@ export const TOUR_STEPS: TourStep[] = [
         target: n ? `${n} [data-tour="switch-toggle"]` : null,
         gesture: 'tap',
         avoid: [n, nodeSel(tourBulb()?.id)],
-        text: `${isTouch ? 'Tap' : 'Click'} the switch to flip it ON. Watch what happens to the bulb!`,
+        text: `${isTouch ? 'Tap' : 'Click'} the **switch** to flip it ON. Watch what happens to the bulb!`,
       }
     },
     isDone: () => !!tourBulb()?.isOn,
@@ -351,7 +242,7 @@ export const TOUR_STEPS: TourStep[] = [
       target: nodeSel(tourBulb()?.id),
       gesture: 'dblclick',
       avoid: [nodeSel(tourSwitch()?.id)],
-      text: `It worked! 🎉 Every block has settings. ${isTouch ? 'Double-tap' : 'Double-click'} the Bulb to open its Properties.`,
+      text: `It worked! 🎉 Every block has settings you can change.\n\n${isTouch ? 'Double-tap' : 'Double-click'} the **Bulb** to open its **Properties**.`,
     }),
     isDone: () => {
       const ui = useUIStore.getState()
@@ -369,13 +260,14 @@ export const TOUR_STEPS: TourStep[] = [
         return {
           target: '[data-tour="bulb-name-input"]',
           gesture: 'tap',
-          text: 'This is the Properties panel. Give your bulb a new name — try “My Lamp”!',
+          prefer: 'side',
+          text: 'This is the **Properties** panel: it changes how a block works.\n\nGive your bulb a new name: try **My Lamp**!',
         }
       }
       return {
         target: nodeSel(tourBulb()?.id),
         gesture: 'dblclick',
-        text: `The Properties panel closed. ${isTouch ? 'Double-tap' : 'Double-click'} the Bulb again to open it.`,
+        text: `The Properties panel closed. ${isTouch ? 'Double-tap' : 'Double-click'} the **Bulb** again to open it.`,
       }
     },
     isDone: (baseline) => {
@@ -389,60 +281,90 @@ export const TOUR_STEPS: TourStep[] = [
   },
 
   {
+    id: 'look-around',
+    emoji: '✋',
+    title: 'Move around',
+    // Close Properties so the whole canvas is free to slide.
+    onEnter: () => {
+      seen.hand = false
+      useUIStore.getState().clearSelectedBlock()
+    },
+    capture: () => readViewport(),
+    view: ({ isTouch }) => {
+      const tap = isTouch ? 'Tap' : 'Click'
+      if (useUIStore.getState().canvasTool !== 'pan') {
+        return {
+          target: '[data-tour="tool-hand"]',
+          gesture: 'tap',
+          text: seen.hand
+            ? `Pick the **✋ Hand tool** again to slide the canvas.`
+            : `Your canvas will grow as you build. ${tap} the **✋ Hand tool** to move around it.`,
+        }
+      }
+      seen.hand = true
+      return {
+        target: '[data-tour="canvas"]',
+        gesture: 'pan',
+        avoid: ['.react-flow__controls'],
+        text: `Now drag anywhere, even over your blocks, to slide the canvas.`,
+      }
+    },
+    // They picked the Hand tool, then slid the canvas.
+    isDone: (baseline) => {
+      const v0 = baseline as { x: number; y: number; zoom: number } | null
+      const v = readViewport()
+      if (!seen.hand || !v0 || !v) return false
+      return Math.abs(v.x - v0.x) + Math.abs(v.y - v0.y) > 80
+    },
+  },
+
+  {
     id: 'zoom',
     emoji: '🔍',
     title: 'Zoom in and out',
-    capture: () => readViewport()?.zoom ?? null,
+    // Done sliding: back to the normal Select tool (zooming works with any tool).
+    onEnter: () => useUIStore.getState().setCanvasTool('select'),
+    capture: () => readViewport(),
     view: ({ isTouch }) =>
       isTouch
         ? {
             target: '[data-tour="canvas"]',
             gesture: 'pinch',
-            text: 'Pinch with two fingers to zoom in and out. You can also use the ➕ ➖ buttons in the corner.',
+            text: '**Pinch** with two fingers to zoom in and out.\n\nThe **⛶** button in the corner fits everything on screen.',
           }
         : {
             target: '.react-flow__controls',
             gesture: 'tap',
-            text: 'Use ➕ and ➖ to zoom in and out. On a touchpad you can pinch, too. The ⛶ button fits everything on screen.',
+            prefer: 'side',
+            text: 'Press **➕** to zoom in and **➖** to zoom out.\n\n**⛶** fits everything on screen.',
           },
     isDone: (baseline) => {
-      const z0 = (baseline as number) || 1
-      const z = readViewport()?.zoom ?? z0
-      return z / z0 > 1.12 || z / z0 < 0.89
-    },
-  },
-
-  {
-    id: 'pan',
-    emoji: '🧭',
-    title: 'Move around the canvas',
-    capture: () => readViewport(),
-    view: ({ isTouch }) => ({
-      target: '[data-tour="canvas"]',
-      gesture: 'pan',
-      text: isTouch
-        ? 'Drag an empty part of the canvas with one finger to slide around.'
-        : 'Slide the canvas around: two-finger scroll on a touchpad, hold Space and drag, or pick the ✋ Hand tool and drag.',
-    }),
-    isDone: (baseline) => {
-      const v0 = baseline as { x: number; y: number } | null
+      const v0 = baseline as { x: number; y: number; zoom: number } | null
       const v = readViewport()
       if (!v0 || !v) return false
-      return Math.abs(v.x - v0.x) + Math.abs(v.y - v0.y) > 80
+      const z = v.zoom / (v0.zoom || 1)
+      return z > 1.12 || z < 0.89
     },
   },
 
   {
     id: 'open-lessons',
     emoji: '🧠',
-    title: 'Your lessons',
+    title: 'The Curriculum',
     onEnter: () => {
-      // Brand-new learners start from the very first chapter.
+      // Done moving around: back to the normal Select tool, ready to build.
+      useUIStore.getState().setCanvasTool('select')
+      // Remember the lessons as they are, so the tour's clicking around is undone at the end.
+      // Brand-new learners are put on the very first card afterwards, wherever the lessons happened to be open.
       const cur = useCurriculumStore.getState()
-      if (cur.completedStepIds.length === 0 && CURRICULUM[0] && cur.currentModuleId !== CURRICULUM[0].id) {
-        cur.setModule(CURRICULUM[0].id)
-        cur.goToStep(0)
-      }
+      const isNew = cur.completedStepIds.length === 0 && !!CURRICULUM[0]
+      useTourStore.getState().saveLessons({
+        moduleId: isNew ? CURRICULUM[0].id : cur.currentModuleId,
+        stepIndex: isNew ? 0 : cur.currentStepIndex,
+        completed: cur.completedStepIds,
+      })
+      // Opening the Curriculum lands on the list of chapters, like a book's contents page.
+      requestContents()
     },
     skipIf: lessonsOpen,
     view: ({ isTouch }) => lessonsClosedView(isTouch),
@@ -450,93 +372,40 @@ export const TOUR_STEPS: TourStep[] = [
   },
 
   {
-    id: 'chapters',
+    id: 'pick-chapter',
     emoji: '📚',
-    title: 'Chapters',
-    view: ({ isTouch }) =>
-      whenLessonsOpen(isTouch, {
+    title: 'The chapters',
+    onEnter: () => {
+      seen.chapters = false
+      clearPickedChapter()
+    },
+    view: ({ isTouch }) => {
+      const tap = isTouch ? 'Tap' : 'Click'
+      if (listOpen('chapter-list')) {
+        seen.chapters = true
+        return whenLessonsOpen(isTouch, {
+          target: FIRST_CHAPTER ? `[data-tour="chapter-${FIRST_CHAPTER.id}"]` : '[data-tour="chapter-list"]',
+          gesture: 'tap',
+          prefer: 'side',
+          text: `Here are all the chapters, in order, like a book. ✓ marks the ones you finished.\n\n${tap} **${FIRST_CHAPTER?.title ?? 'the first chapter'}** to open it.`,
+        })
+      }
+      return whenLessonsOpen(isTouch, {
         target: '[data-tour="chapter-picker"]',
         gesture: 'tap',
         prefer: 'side',
-        text: `Your lessons are split into chapters. This is the one you are in. ${isTouch ? 'Tap' : 'Click'} it (All ▾) to see all of them.`,
-      }),
-    isDone: () => !!document.querySelector('[data-tour="chapter-list"]'),
-  },
-
-  {
-    id: 'pick-chapter',
-    emoji: '🗺️',
-    title: 'Jump between chapters',
-    view: ({ isTouch }) =>
-      whenLessonsOpen(isTouch, {
-        target: '[data-tour="chapter-list"]',
-        gesture: 'tap',
-        prefer: 'side',
-        text: `Here are all the chapters, in order. ${isTouch ? 'Tap' : 'Click'} one to jump to it. New here? Pick the first one!`,
-      }),
-    // Done once the list closes again (a chapter was picked).
-    isDone: () => lessonsOpen() && !document.querySelector('[data-tour="chapter-list"]'),
-  },
-
-  {
-    id: 'card-number',
-    emoji: '🔢',
-    title: 'Where am I?',
-    view: ({ isTouch }) => {
-      const c = useCurriculumStore.getState()
-      const mod = CURRICULUM.find((m) => m.id === c.currentModuleId) ?? CURRICULUM[0]
-      const total = mod?.steps.length ?? 1
-      return whenLessonsOpen(isTouch, {
-        target: '[data-tour="lesson-progress"]',
-        gesture: 'none',
-        info: true,
-        prefer: 'side',
-        text: `Each chapter is a set of cards. This shows which card you are on: card ${c.currentStepIndex + 1} of ${total}. The bar fills up as you go. ${isTouch ? 'Tap' : 'Click'} it any time to see every card and jump to one.`,
+        text: `${tap} **All ▾** to see all the chapters.`,
       })
     },
-    isDone: () => false,
-  },
-
-  {
-    id: 'card-types',
-    emoji: '🏷️',
-    title: 'Learn → Lab → Challenge',
-    view: ({ isTouch }) =>
-      whenLessonsOpen(isTouch, {
-        target: '[data-tour="lesson-type"]',
-        gesture: 'none',
-        info: true,
-        prefer: 'side',
-        text: [
-          'This word tells you what kind of card it is:',
-          '📖 LEARN (purple): a new idea, explained',
-          '🧪 LAB (teal): a Guided Lab, build it step by step on the canvas',
-          '🏆 CHALLENGE (orange): your turn to try it alone',
-          'They come in that order: Learn → Lab → Challenge.',
-        ].join('\n'),
-      }),
-    isDone: () => false,
-  },
-
-  {
-    id: 'card-content',
-    emoji: '📖',
-    title: 'Read the card',
-    view: ({ isTouch }) =>
-      whenLessonsOpen(isTouch, {
-        target: '[data-tour="lesson-content"]',
-        gesture: 'none',
-        info: true,
-        prefer: 'side',
-        text: 'The card is written here. Labs and Challenges show the goal and the steps to follow, so scroll down to read it all. Then build it on the canvas!',
-      }),
-    isDone: () => false,
+    isDone: () => seen.chapters && lastPickedChapter() === FIRST_CHAPTER?.id && !listOpen('chapter-list'),
   },
 
   {
     id: 'next-card',
     emoji: '➡️',
     title: 'Next card',
+    // Start the chapter at its first card, so Next and Prev work the same for everyone.
+    onEnter: () => useCurriculumStore.getState().goToStep(0),
     capture: () => {
       const c = useCurriculumStore.getState()
       return { m: c.currentModuleId, i: c.currentStepIndex }
@@ -546,7 +415,7 @@ export const TOUR_STEPS: TourStep[] = [
         target: '[data-tour="curriculum-next"]',
         gesture: 'tap',
         prefer: 'side',
-        text: `${isTouch ? 'Tap' : 'Press'} Next → to go to the next card. On the last card of a chapter it becomes Next Chapter →.`,
+        text: `${isTouch ? 'Tap' : 'Press'} **Next →** to go to the next card.`,
       }),
     isDone: (baseline) => {
       const b = baseline as { m: string; i: number } | undefined
@@ -559,14 +428,13 @@ export const TOUR_STEPS: TourStep[] = [
     id: 'prev-card',
     emoji: '⬅️',
     title: 'Go back',
-    skipIf: () => useCurriculumStore.getState().currentStepIndex === 0,
     capture: () => useCurriculumStore.getState().currentStepIndex,
     view: ({ isTouch }) =>
       whenLessonsOpen(isTouch, {
         target: '[data-tour="curriculum-prev"]',
         gesture: 'tap',
         prefer: 'side',
-        text: `Want to read a card again? ${isTouch ? 'Tap' : 'Press'} ← Prev to go back one card.`,
+        text: `Want to read a card again? ${isTouch ? 'Tap' : 'Press'} **← Prev** to go back one card.`,
       }),
     isDone: (baseline) => useCurriculumStore.getState().currentStepIndex < (baseline as number),
   },

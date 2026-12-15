@@ -6,6 +6,7 @@ import { useUIStore } from './useUIStore'
 import { MISSIONS, MISSION_TOTAL, activeResults, doneCount } from '@/lib/missions/missions'
 import { useCurriculumStore } from './useCurriculumStore'
 import { CURRICULUM } from '@/data/curriculum'
+import { skipContents } from '@/lib/curriculum/contents'
 
 /**
  * The Getting Started journey: welcome video → Getting Started tour → missions → curriculum.
@@ -69,6 +70,7 @@ export function startCurriculum() {
     cur.setModule(CURRICULUM[0].id)
     cur.goToStep(0)
   }
+  skipContents() // they're starting now: straight to card 1, not the Contents
   openCurriculum()
   useOnboardingStore.getState().hideChecklist()
   useUIStore.getState().addToast('🧠 Your curriculum is open on the left. Start with the first card!', 'success')

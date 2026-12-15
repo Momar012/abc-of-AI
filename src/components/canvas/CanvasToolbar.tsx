@@ -21,16 +21,20 @@ function ToolButton({
   active,
   title,
   onClick,
+  tour,
   children,
 }: {
   active: boolean
   title: string
   onClick: () => void
+  /** data-tour anchor for the tour / hints. */
+  tour?: string
   children: React.ReactNode
 }) {
   return (
     <button
       onClick={onClick}
+      data-tour={tour}
       title={title}
       aria-label={title}
       aria-pressed={active}
@@ -51,7 +55,7 @@ function CanvasToolGroup() {
 
   return (
     <div className="flex items-center gap-1">
-      <ToolButton active={canvasTool === 'pan'} title="Hand tool (H)" onClick={() => setCanvasTool('pan')}>
+      <ToolButton active={canvasTool === 'pan'} title="Hand tool (H)" tour="tool-hand" onClick={() => setCanvasTool('pan')}>
         ✋
       </ToolButton>
       <ToolButton active={canvasTool === 'select'} title="Selection (V)" onClick={() => setCanvasTool('select')}>

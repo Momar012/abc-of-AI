@@ -73,8 +73,8 @@ export default function FinishCard() {
             <p className="text-cyan-300 font-heading font-bold mb-3">Step 2 done · you earned the ABITA Explorer badge</p>
             <div className="mb-4"><JourneySteps at="missions" compact /></div>
             <p className="text-white/70 font-body text-sm leading-relaxed mb-5">
-              You can add, move and wire up blocks, change their settings, zoom and pan the canvas,
-              and find your way through chapters and cards.
+              You can build and run blocks, change their properties, move around the canvas, and find
+              your way through the chapters and cards.
             </p>
 
             {/* Next step: the missions chapter (Become an ABITA Pro), or straight to lessons */}
@@ -99,7 +99,7 @@ export default function FinishCard() {
               onClick={close}
               className="w-full py-2.5 rounded-xl text-sm font-heading font-bold text-white/70 bg-white/5 border border-white/10 hover:bg-white/10 transition-colors"
             >
-              🧠 Skip for now, go to my lessons
+              🧠 Skip for now, go to the Curriculum
             </button>
             <p className="mt-3 text-[11px] text-white/45 font-body">
               Your <span className="text-cyan-300 font-semibold">🚀 Getting Started</span> list stays in the bottom-right corner.

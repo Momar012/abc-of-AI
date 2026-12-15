@@ -41,6 +41,11 @@ export default function TourOverlay() {
   const active = mounted && status === 'active'
   const step = TOUR_STEPS[stepIndex]
 
+  // A tour saved mid-way by an older, longer version can point past the last step: finish it.
+  useEffect(() => {
+    if (status === 'active' && stepIndex >= TOUR_STEPS.length) useTourStore.getState().next(TOUR_STEPS.length)
+  }, [status, stepIndex])
+
   // Reset per-step UI when the step changes.
   useEffect(() => {
     setSuccess(false)

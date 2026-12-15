@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion'
 import { forwardRef } from 'react'
+import BubbleText from './BubbleText'
 
 interface Props {
   stepNumber: number
@@ -59,7 +60,7 @@ const CoachBubble = forwardRef<HTMLDivElement, Props>(function CoachBubble(
             <span className="mr-1.5">{emoji}</span>
             {title}
           </p>
-          <p className="font-body text-sm text-white/80 leading-relaxed whitespace-pre-line">{text}</p>
+          <p className="font-body text-sm text-white/80 leading-relaxed whitespace-pre-line"><BubbleText text={text} /></p>
 
           <div className="flex items-center gap-2 mt-3">
             {info ? (

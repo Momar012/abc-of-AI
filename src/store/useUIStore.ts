@@ -73,7 +73,8 @@ export const useUIStore = create<UIState>()(persist((set) => ({
   selectedBankItemIds: [],
   leftPanelCollapsed: true,
   rightPanelCollapsed: true,
-  curriculumCollapsed: false,
+  // New students start with the Curriculum closed (the 🧠 strip); it opens when they open it.
+  curriculumCollapsed: true,
   dataBankWidth: 288,
   canvasTool: 'select',
   canvasInteractive: true,
