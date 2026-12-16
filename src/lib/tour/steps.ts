@@ -494,7 +494,7 @@ export const TOUR_STEPS: TourStep[] = [
           target: FIRST_CHAPTER ? `[data-tour="chapter-${FIRST_CHAPTER.id}"]` : '[data-tour="chapter-list"]',
           gesture: 'tap',
           prefer: 'side',
-          text: `Here are all the chapters, in order, like a book. ✓ marks the ones you finished.\n\n${tap} **${FIRST_CHAPTER?.title ?? 'the first chapter'}** to open it.`,
+          text: `Here's your book: it starts with **Start Here**, then the chapters in order. ✓ marks the ones you finished.\n\n${tap} **${FIRST_CHAPTER?.title ?? 'the first chapter'}** to open it.`,
         })
       }
       return whenLessonsOpen(isTouch, {

@@ -28,6 +28,11 @@ function doneIn(m: CurriculumModule, completed: Set<string>) {
   return m.steps.filter((s) => completed.has(s.id)).length
 }
 
+/** "Start Here" is the book's introduction, not a chapter: its title has no "N." number. */
+const isIntro = (m: CurriculumModule) => !/^\s*\d+\./.test(m.title)
+/** The real chapters (the introduction is not counted). */
+const CHAPTERS = CURRICULUM.filter((m) => !isIntro(m))
+
 // ── Full-panel list (chapters or cards) ─────────────────────────────────────
 
 /** Covers the lesson while open, so the whole list fits and nothing is nested in a tiny scroll box. */
@@ -91,21 +96,32 @@ function ChapterList({
 }) {
   return (
     <div className="flex flex-col gap-1">
-      {CURRICULUM.map((m) => {
+      {CURRICULUM.map((m, i) => {
         const done = doneIn(m, completed)
         const all = done >= m.steps.length || finished.includes(m.id)
         const here = m.id === currentModuleId
+        const intro = isIntro(m)
+        // A small "Chapters" divider where the introduction ends and the chapters begin.
+        const firstChapter = !intro && i > 0 && isIntro(CURRICULUM[i - 1])
         return (
+          <div key={m.id} className="contents">
+          {firstChapter && (
+            <p className="px-3 pt-3 pb-1 text-[10px] font-heading font-bold uppercase tracking-wider text-white/40">Chapters</p>
+          )}
           <button
-            key={m.id}
             data-tour={`chapter-${m.id}`}
             onClick={() => onSelect(m.id)}
             className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors border ${
-              here ? 'bg-violet-500/20 border-violet-400/40' : 'border-transparent hover:bg-white/5'
+              here
+                ? 'bg-violet-500/20 border-violet-400/40'
+                : intro
+                  ? 'bg-teal-500/10 border-teal-400/25 hover:bg-teal-500/15'
+                  : 'border-transparent hover:bg-white/5'
             }`}
           >
             <span className="text-xl flex-shrink-0">{m.emoji}</span>
             <div className="min-w-0 flex-1">
+              {intro && <p className="text-[10px] font-heading font-bold uppercase tracking-wider text-teal-300">Introduction</p>}
               <p className="text-[13px] font-heading font-bold text-white leading-snug">{m.title}</p>
               <p className="text-[11px] font-body text-white/55 truncate">{m.subtitle}</p>
               {here && (
@@ -132,6 +148,7 @@ function ChapterList({
               </span>
             )}
           </button>
+          </div>
         )
       })}
     </div>
@@ -207,10 +224,11 @@ function ChapterDone({
   ].filter((x) => x.n > 0)
   const skipped = module.steps.filter((s) => !completed.has(s.id)).length
   const isDone = (m: CurriculumModule) => finished.includes(m.id) || doneIn(m, completed) >= m.steps.length
-  const chaptersDone = CURRICULUM.filter(isDone).length
+  const chaptersDone = CHAPTERS.filter(isDone).length
   // Only claim the whole course is done when it really is (kids can jump straight to the last chapter).
-  const allDone = chaptersDone >= CURRICULUM.length
-  const left = CURRICULUM.length - chaptersDone
+  const allDone = chaptersDone >= CHAPTERS.length
+  const left = CHAPTERS.length - chaptersDone
+  const intro = isIntro(module)
 
   return (
     <motion.div
@@ -244,7 +262,7 @@ function ChapterDone({
         </motion.div>
         <div>
           <p className="font-heading font-extrabold text-xl text-teal-300">
-            {allDone ? 'You finished the whole curriculum!' : nextModule ? 'Chapter complete!' : 'Last chapter complete!'}
+            {intro ? "You're ready to start!" : allDone ? 'You finished the whole curriculum!' : nextModule ? 'Chapter complete!' : 'Last chapter complete!'}
           </p>
           <p className="text-sm font-heading font-bold text-white mt-0.5">{module.title}</p>
         </div>
@@ -262,7 +280,7 @@ function ChapterDone({
 
         <div className="w-full">
           <div className="flex justify-center gap-1.5" aria-hidden>
-            {CURRICULUM.map((m) => (
+            {CHAPTERS.map((m) => (
               <span
                 key={m.id}
                 title={m.title}
@@ -271,7 +289,7 @@ function ChapterDone({
             ))}
           </div>
           <p className="text-xs font-heading font-bold text-white/70 mt-1.5">
-            {chaptersDone} of {CURRICULUM.length} chapters done
+            {chaptersDone} of {CHAPTERS.length} chapters done
           </p>
         </div>
 
@@ -415,7 +433,9 @@ export default function CurriculumPanel() {
         >
           <span className="text-2xl flex-shrink-0">{module.emoji}</span>
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-heading font-bold text-violet-300 uppercase tracking-wider">📖 Chapter</p>
+            <p className="text-[11px] font-heading font-bold text-violet-300 uppercase tracking-wider">
+              {isIntro(module) ? '📘 Introduction' : '📖 Chapter'}
+            </p>
             <p className="text-sm font-heading font-extrabold text-white leading-snug">{module.title}</p>
           </div>
           <span className="flex-shrink-0 self-center px-2 py-1 rounded-lg text-[11px] font-heading font-bold text-white/80 bg-violet-500/25 border border-violet-400/30">
@@ -446,7 +466,7 @@ export default function CurriculumPanel() {
             <span className="text-[11px] text-white/50">▾</span>
           </button>
           <span className="text-[11px] font-heading font-bold text-white/50">
-            {doneHere >= totalSteps ? '✓ Chapter done' : `${doneHere} done`}
+            {doneHere >= totalSteps ? (isIntro(module) ? '✓ Done' : '✓ Chapter done') : `${doneHere} done`}
           </span>
         </div>
         <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
@@ -538,7 +558,7 @@ export default function CurriculumPanel() {
             key="chapters"
             tour="chapter-list"
             title="📖 Chapters"
-            subtitle={`${CURRICULUM.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CURRICULUM.length} chapters done`}
+            subtitle={`${CHAPTERS.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CHAPTERS.length} chapters done`}
             onClose={() => setList(null)}
           >
             <ChapterList
