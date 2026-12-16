@@ -537,7 +537,7 @@ export default function CurriculumPanel() {
           <ListOverlay
             key="chapters"
             tour="chapter-list"
-            title="📖 Contents"
+            title="📖 Chapters"
             subtitle={`${CURRICULUM.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CURRICULUM.length} chapters done`}
             onClose={() => setList(null)}
           >
