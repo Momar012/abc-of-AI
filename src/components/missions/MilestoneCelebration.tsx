@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, totalPoints } from '@/store/useMissionStore'
 import { useUIStore } from '@/store/useUIStore'
 import { MILESTONES, MAX_POINTS, isReached, Milestone } from '@/lib/missions/milestones'
-import { MISSION_TOTAL, activeResults, doneCount } from '@/lib/missions/missions'
+import { MISSION_TOTAL, activeResults, doneCount, leaveMission } from '@/lib/missions/missions'
 import GlowButton from '@/components/ui/GlowButton'
 import { startCurriculum } from '@/store/useOnboardingStore'
 
@@ -121,7 +121,12 @@ export default function MilestoneCelebration() {
                     You know your tools now. Time to build real AI! Everything is in the 🧠 Curriculum on the left. Start with the first card.
                   </p>
                 </div>
-                <GlowButton size="lg" onClick={() => { close(); startCurriculum() }} className="w-full">
+                <GlowButton size="lg" onClick={() => {
+                  close()
+                  // Also close the finished mission's card (and tidy its blocks), or it stays on screen.
+                  if (useMissionStore.getState().activeId) leaveMission()
+                  startCurriculum()
+                }} className="w-full">
                   🧠 Start the curriculum →
                 </GlowButton>
               </>

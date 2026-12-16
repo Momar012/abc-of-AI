@@ -6,7 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useMissionStore, starsFor, pointsForStars } from '@/store/useMissionStore'
 import { useTourStore } from '@/store/useTourStore'
 import { useUIStore } from '@/store/useUIStore'
-import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, tidyMission, doneCount } from '@/lib/missions/missions'
+import { MISSIONS, MISSION_TOTAL, missionNumber, resolveHint, startMission, leaveMission, doneCount } from '@/lib/missions/missions'
 import { removeBlocks } from '@/lib/canvas/removeBlocks'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
@@ -27,12 +27,6 @@ function Stars({ n, size = 'text-xl' }: { n: number; size?: string }) {
 export { Stars }
 
 /** Re-reads a value from the canvas twice a second (block counts change as kids add/delete). */
-/** Leave the mission card: the blocks built in this mission go away, so the canvas is clean again. */
-function leaveMission() {
-  tidyMission()
-  useMissionStore.getState().quit()
-}
-
 /** How much of a card placed at `left` (bottom of the screen) would cover blocks, menus or Properties. */
 function coverage(left: number, w: number, h: number) {
   const top = window.innerHeight - 16 - h

@@ -589,6 +589,12 @@ export function tidyMission() {
   if (added.length) removeBlocks(added)
 }
 
+/** Leave the mission card: the blocks built in this mission go away, so the canvas is clean again. */
+export function leaveMission() {
+  tidyMission()
+  useMissionStore.getState().quit()
+}
+
 /**
  * Begin (or replay) a mission on a clean screen: the kid's blocks are put aside (they can bring them
  * back afterwards), the canvas is cleared and the Curriculum sidebar is closed, so there is less to look at.
