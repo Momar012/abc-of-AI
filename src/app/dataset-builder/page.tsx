@@ -49,6 +49,10 @@ import { useCanvasStore } from '@/store/useCanvasStore'
 import { useDragFromBank } from '@/hooks/useDragFromBank'
 import { saveToLocalStorage, loadFromLocalStorage } from '@/store/persistence'
 import { useCurriculumStore } from '@/store/useCurriculumStore'
+import { useWorkspaceStore, PLAYGROUND } from '@/store/useWorkspaceStore'
+import { useTourStore } from '@/store/useTourStore'
+import { useMissionStore } from '@/store/useMissionStore'
+import { reconcileWorkspace, startWorkspaceSync, workspaceForCard, workspaceHasBlocks } from '@/lib/canvas/workspaces'
 
 function PropertiesIcon() {
   return (
@@ -111,6 +115,11 @@ export default function DatasetBuilderPage() {
 
   const toggleCurriculumPanel = useUIStore((s) => s.toggleCurriculumPanel)
   const { panelWidth, setPanelWidth } = useCurriculumStore()
+  // The lesson is read big first (the tour and missions point at the side column, so never while they run).
+  const lessonBig = useUIStore((s) => s.lessonBig)
+  const tourActive = useTourStore((s) => s.status === 'active')
+  const missionActive = useMissionStore((s) => !!s.activeId)
+  const showBigLesson = lessonBig && !curriculumCollapsed && !tourActive && !missionActive
   const modelBlocks = useModelStore((s) => s.modelBlocks)
   const trainedModels = useModelStore((s) => s.trainedModels)
   const rlBlocks = useRLStore((s) => s.rlBlocks)
@@ -129,9 +138,11 @@ export default function DatasetBuilderPage() {
   const timerBlocks = useRuleStore((s) => s.timerBlocks)
   const textBlocks = useCanvasStore((s) => s.textBlocks)
   const imageBlocks = useCanvasStore((s) => s.imageBlocks)
+  const workspaceId = useWorkspaceStore((s) => s.activeId)
 
   // Hydrate from localStorage on mount
   const hydrated = useRef(false)
+  const [workspacesReady, setWorkspacesReady] = useState(false)
   // Dev only: editing a store file hot-reloads it as a brand-new, EMPTY store while this page stays
   // mounted, and the save below would then write that empty state over everyone's saved work.
   // When a store object changes, load the saved data into it again instead. (Never happens in prod.)
@@ -207,10 +218,28 @@ export default function DatasetBuilderPage() {
         useCanvasStore.setState({ textBlocks: saved.textBlocks ?? [], imageBlocks: saved.imageBlocks ?? [] })
       }
     }
+    reconcileWorkspace(saved?.workspaceId)
+    setWorkspacesReady(true)
     // First-visit welcome is now the Getting Started WelcomeCard (driven by useTourStore).
     // Re-runs only when a store was hot-reloaded (see storeGen above).
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storeGen.current])
+
+  // Each Lab / Challenge card has its own canvas: swap it whenever the card changes (once the saved one is loaded).
+  useEffect(() => {
+    if (!workspacesReady) return
+    return startWorkspaceSync()
+  }, [workspacesReady])
+
+  // On opening the app: a lab the kid has already started (Let's do it, or blocks on its canvas) opens on its
+  // canvas, anything else opens big to read. After that, Next / Prev decide (see CurriculumPanel).
+  useEffect(() => {
+    if (!workspacesReady) return
+    const { currentModuleId: m, currentStepIndex: i } = useCurriculumStore.getState()
+    const id = workspaceForCard(m, i)
+    const started = id !== PLAYGROUND && (!!useWorkspaceStore.getState().started[id] || workspaceHasBlocks(id))
+    useUIStore.getState().setLessonBig(!started)
+  }, [workspacesReady])
 
   // On a tablet-width window, start with the Curriculum sidebar tucked away
   // (it already collapses to a 48px icon strip) so the canvas has room —
@@ -304,6 +333,7 @@ export default function DatasetBuilderPage() {
         timerBlocks,
         textBlocks,
         imageBlocks,
+        workspaceId,
       })
       if (result.ok) {
         hasWarnedSaveFailureRef.current = false
@@ -318,7 +348,7 @@ export default function DatasetBuilderPage() {
       }
     }, 500)
     return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
-  }, [bankItems, labelledBlocks, unlabelledBlocks, splitConfig, earnedBadges, currentDatasetName, savedDatasets, modelBlocks, trainedModels, rlBlocks, doorBlocks, bulbBlocks, sensorBlocks, conditionBlocks, switchBlocks, logicBlocks, fanBlocks, alarmBlocks, acBlocks, phoneUnlockBlocks, displayBlocks, binBlocks, timerBlocks, textBlocks, imageBlocks, addToast])
+  }, [bankItems, labelledBlocks, unlabelledBlocks, splitConfig, earnedBadges, currentDatasetName, savedDatasets, modelBlocks, trainedModels, rlBlocks, doorBlocks, bulbBlocks, sensorBlocks, conditionBlocks, switchBlocks, logicBlocks, fanBlocks, alarmBlocks, acBlocks, phoneUnlockBlocks, displayBlocks, binBlocks, timerBlocks, textBlocks, imageBlocks, workspaceId, addToast])
 
   // Clear selection if its block was deleted (e.g. via the node's own × button),
   // so the right panel falls back to the Getting Started view instead of going blank.
@@ -477,7 +507,7 @@ export default function DatasetBuilderPage() {
               minWidth: curriculumCollapsed ? 48 : 200,
             }}
           >
-            {curriculumCollapsed ? (
+            {showBigLesson ? null : curriculumCollapsed ? (
               /* Collapsed icon strip */
               <div className="h-full flex flex-col items-center pt-3 gap-2">
                 <button
@@ -599,6 +629,14 @@ export default function DatasetBuilderPage() {
           </div>
         </div>
       </div>
+
+      {/* Read big: the lesson fills the whole screen, header to footer (above the Getting Started pill,
+          below the welcome and tour cards). */}
+      {showBigLesson && (
+        <div data-lesson-big className="fixed inset-0 z-[9500]">
+          <CurriculumPanel big />
+        </div>
+      )}
 
       <BadgeToast />
       <EducationalOverlay />

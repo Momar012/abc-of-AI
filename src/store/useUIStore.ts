@@ -30,6 +30,8 @@ interface UIState {
   quickAddRequest: { blockType: BlockType; nonce: number } | null
   justAddedBlockId: string | null
   hasAutoCollapsedForCompactView: boolean
+  /** The lesson card is read big (most of the screen) before the kid builds: see LessonReader. */
+  lessonBig: boolean
 
   addToast: (message: string, type?: Toast['type']) => void
   removeToast: (id: string) => void
@@ -58,6 +60,7 @@ interface UIState {
   clearQuickAddRequest: () => void
   flashBlock: (id: string) => void
   setHasAutoCollapsedForCompactView: () => void
+  setLessonBig: (big: boolean) => void
 }
 
 export const useUIStore = create<UIState>()(persist((set) => ({
@@ -82,6 +85,7 @@ export const useUIStore = create<UIState>()(persist((set) => ({
   quickAddRequest: null,
   justAddedBlockId: null,
   hasAutoCollapsedForCompactView: false,
+  lessonBig: true,
 
   addToast: (message, type = 'info') =>
     set((s) => ({
@@ -144,6 +148,7 @@ export const useUIStore = create<UIState>()(persist((set) => ({
   },
 
   setHasAutoCollapsedForCompactView: () => set({ hasAutoCollapsedForCompactView: true }),
+  setLessonBig: (big) => set({ lessonBig: big }),
 }), {
   name: 'abcai_ui_panels_v2',
   partialize: (s) => ({

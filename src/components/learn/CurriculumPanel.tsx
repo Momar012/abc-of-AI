@@ -11,7 +11,8 @@ import { useMissionStore } from '@/store/useMissionStore'
 import { claimContents, onSkipContents, takeContentsRequest, onRequestContents, notePickedChapter } from '@/lib/curriculum/contents'
 import { parseLab, isGuidable, splitLab } from '@/lib/guide/parseLab'
 import { LearnStepView, LabStepView, ChallengeStepView, TYPE_DOT, TYPE_LABEL } from './StepViews'
-import GlowButton from '@/components/ui/GlowButton'
+import { ReaderLearn, ReaderLab, ReaderChallenge } from './ReaderViews'
+import { useWorkspaceStore, labWorkspaceId } from '@/store/useWorkspaceStore'
 
 function SidebarIcon() {
   return (
@@ -57,7 +58,8 @@ function ListOverlay({
       transition={{ duration: 0.16 }}
       className="absolute inset-0 z-20 flex flex-col bg-[#1a1536]/95 backdrop-blur-md"
     >
-      <div className="flex-shrink-0 flex items-center gap-2 px-4 py-3 border-b border-white/10">
+      <div className="flex-shrink-0 border-b border-white/10">
+      <div className="mx-auto w-full max-w-[760px] flex items-center gap-2 px-4 py-3">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-heading font-extrabold text-white">{title}</p>
           {subtitle && <p className="text-[11px] font-body text-white/55 truncate">{subtitle}</p>}
@@ -71,8 +73,10 @@ function ListOverlay({
           ✕
         </button>
       </div>
+      </div>
+      {/* Centred, so the list reads well in the big reader too (the side panel is narrower anyway). */}
       <div data-tour={tour} className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2">
-        {children}
+        <div className="mx-auto w-full max-w-[760px]">{children}</div>
       </div>
     </motion.div>
   )
@@ -196,147 +200,21 @@ function CardList({
   )
 }
 
-// ── Chapter complete ────────────────────────────────────────────────────────
-
-const CONFETTI = ['⭐', '✨', '🎉', '🌟']
-
-/** Shown inside the panel when a chapter is finished: what was done, the path so far, and what's next. */
-function ChapterDone({
-  module,
-  nextModule,
-  completed,
-  finished,
-  onStart,
-  onStay,
-}: {
-  module: CurriculumModule
-  nextModule: CurriculumModule | null
-  completed: Set<string>
-  finished: string[]
-  onStart: () => void
-  onStay: () => void
-}) {
-  const count = (t: 'learn' | 'lab' | 'challenge') => module.steps.filter((s) => s.type === t).length
-  const stats = [
-    { t: 'learn' as const, n: count('learn'), label: 'Learn' },
-    { t: 'lab' as const, n: count('lab'), label: 'Labs' },
-    { t: 'challenge' as const, n: count('challenge'), label: 'Challenges' },
-  ].filter((x) => x.n > 0)
-  const skipped = module.steps.filter((s) => !completed.has(s.id)).length
-  const isDone = (m: CurriculumModule) => finished.includes(m.id) || doneIn(m, completed) >= m.steps.length
-  const chaptersDone = CHAPTERS.filter(isDone).length
-  // Only claim the whole course is done when it really is (kids can jump straight to the last chapter).
-  const allDone = chaptersDone >= CHAPTERS.length
-  const left = CHAPTERS.length - chaptersDone
-  const intro = isIntro(module)
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="absolute inset-0 z-20 flex flex-col bg-[#1a1536]/95 backdrop-blur-md overflow-hidden"
-      role="dialog"
-      aria-label="Chapter complete"
-    >
-      {CONFETTI.concat(CONFETTI, CONFETTI).map((e, i) => (
-        <motion.span
-          key={i}
-          className="pointer-events-none absolute left-1/2 top-20 text-lg"
-          initial={{ x: 0, y: 0, opacity: 1, scale: 0.6 }}
-          animate={{
-            x: Math.cos((i / 12) * Math.PI * 2) * (60 + (i % 3) * 25),
-            y: Math.sin((i / 12) * Math.PI * 2) * (45 + (i % 3) * 20) - 10,
-            opacity: 0,
-            scale: 1.15,
-          }}
-          transition={{ duration: 1.2, ease: 'easeOut' }}
-        >
-          {e}
-        </motion.span>
-      ))}
-
-      <div className="flex-1 min-h-0 overflow-y-auto px-5 pt-8 pb-4 flex flex-col items-center text-center gap-3">
-        <motion.div initial={{ scale: 0.4 }} animate={{ scale: [0.4, 1.2, 1] }} transition={{ duration: 0.6 }} className="text-5xl">
-          {allDone ? '🏆' : module.emoji}
-        </motion.div>
-        <div>
-          <p className="font-heading font-extrabold text-xl text-teal-300">
-            {intro ? "You're ready to start!" : allDone ? 'You finished the whole curriculum!' : nextModule ? 'Chapter complete!' : 'Last chapter complete!'}
-          </p>
-          <p className="text-sm font-heading font-bold text-white mt-0.5">{module.title}</p>
-        </div>
-
-        {stats.length > 0 && (
-          <div className="w-full flex justify-center gap-3 px-3 py-2.5 rounded-xl bg-white/5 border border-white/10">
-            {stats.map((x) => (
-              <div key={x.t} className="flex items-center gap-1.5">
-                <span className={`w-2 h-2 rounded-full ${TYPE_DOT[x.t]}`} />
-                <span className="text-xs font-heading font-bold text-white/85">{x.n} {x.label}</span>
-              </div>
-            ))}
-          </div>
-        )}
-
-        <div className="w-full">
-          <div className="flex justify-center gap-1.5" aria-hidden>
-            {CHAPTERS.map((m) => (
-              <span
-                key={m.id}
-                title={m.title}
-                className={`w-3 h-3 rounded-full border ${isDone(m) ? 'bg-teal-400 border-teal-300' : 'border-white/25'} ${m.id === module.id ? 'ring-2 ring-amber-300/70' : ''}`}
-              />
-            ))}
-          </div>
-          <p className="text-xs font-heading font-bold text-white/70 mt-1.5">
-            {chaptersDone} of {CHAPTERS.length} chapters done
-          </p>
-        </div>
-
-        {skipped > 0 && (
-          <p className="text-xs font-body text-amber-200/90 bg-amber-500/10 border border-amber-400/25 rounded-lg px-3 py-2">
-            You skipped {skipped} card{skipped === 1 ? '' : 's'}. Open <span className="font-bold">Card ▾</span> at the top any time to go back to them.
-          </p>
-        )}
-
-        {nextModule ? (
-          <div className="w-full text-left rounded-xl p-3 bg-gradient-to-br from-violet-500/15 to-teal-500/10 border border-violet-400/30">
-            <p className="text-[11px] font-heading font-bold uppercase tracking-wider text-violet-300">Up next</p>
-            <p className="text-sm font-heading font-extrabold text-white mt-0.5">{nextModule.emoji} {nextModule.title}</p>
-            <p className="text-xs font-body text-white/60">{nextModule.subtitle}</p>
-          </div>
-        ) : (
-          <p className="text-sm font-body text-white/75">
-            {allDone ? 'Amazing work! ' : `${left} chapter${left === 1 ? '' : 's'} still to finish. `}
-            You can open any chapter from <span className="font-bold">All ▾</span>.
-          </p>
-        )}
-      </div>
-
-      <div className="flex-shrink-0 p-4 border-t border-white/10 flex flex-col gap-2">
-        {nextModule && (
-          <GlowButton size="md" onClick={onStart} className="w-full font-bold">
-            Start {nextModule.title.match(/^\d+\./) ? `Chapter ${nextModule.title.split('.')[0]}` : 'next chapter'} →
-          </GlowButton>
-        )}
-        <button
-          onClick={onStay}
-          className="w-full min-h-[40px] rounded-xl text-xs font-heading font-bold text-white/70 bg-white/5 border border-white/10 hover:bg-white/10"
-        >
-          {nextModule ? 'Stay here' : 'Close'}
-        </button>
-      </div>
-    </motion.div>
-  )
-}
-
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
-export default function CurriculumPanel() {
+/**
+ * The lesson, in one of two sizes. `big`: read first, over most of the screen (Lab and Challenge cards end
+ * with "Let's do it!", which opens their own canvas). Otherwise: the side column next to the canvas.
+ */
+export default function CurriculumPanel({ big = false }: { big?: boolean }) {
   const { currentModuleId, currentStepIndex, completedStepIds, lastStepByModule, completedChapters, goToStep, nextStep, prevStep, markStepComplete, openModule, completeChapter } =
     useCurriculumStore()
   const toggleCurriculumPanel = useUIStore((s) => s.toggleCurriculumPanel)
-  const [list, setList] = useState<'chapters' | 'cards' | 'done' | null>(null)
+  const setLessonBig = useUIStore((s) => s.setLessonBig)
+  const tourActive = useTourStore((s) => s.status === 'active')
+  const missionActive = useMissionStore((s) => !!s.activeId)
+  const guiding = tourActive || missionActive
+  const [list, setList] = useState<'chapters' | 'cards' | null>(null)
   const [isNavigating, setIsNavigating] = useState(false)
   const scrollRef = useRef<HTMLDivElement>(null)
 
@@ -374,24 +252,38 @@ export default function CurriculumPanel() {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [currentStep.id])
 
+  /** Lab and Challenge cards are built on a canvas of their own. */
+  const buildsHere = currentStep.type === 'lab' || currentStep.type === 'challenge'
+  function handleLetsDoIt() {
+    useWorkspaceStore.getState().markStarted(labWorkspaceId(module.id, currentStep.id))
+    setLessonBig(false)
+  }
+
+  /*
+   * Big or small while moving through the book: in the big reader every move stays big. Next (or Next
+   * Chapter) from the small panel opens the new card big, to read it first; Prev from the small panel stays
+   * small (the kid is going back to something they already read).
+   */
+  const readNextBig = () => {
+    if (!big) setLessonBig(true)
+  }
+
   function handleNext() {
     if (isNavigating) return
     setIsNavigating(true)
     markStepComplete(currentStep.id)
     nextStep(totalSteps)
+    readNextBig()
     setTimeout(() => setIsNavigating(false), 400)
   }
 
-  /** Last card: the first time a chapter is finished it is celebrated; after that Next Chapter just moves on. */
+  /** Last card: Next Chapter goes straight on (the last chapter's Finish just says well done). */
   function handleFinishChapter() {
     if (isNavigating) return
     markStepComplete(currentStep.id)
-    if (!completedChapters.includes(module.id) || !nextModule) {
-      completeChapter(module.id)
-      setList('done')
-      return
-    }
-    goToNextChapter()
+    completeChapter(module.id)
+    if (nextModule) goToNextChapter()
+    else useUIStore.getState().addToast('🏁 You finished the whole book! Amazing work!', 'success')
   }
 
   function goToNextChapter() {
@@ -399,6 +291,7 @@ export default function CurriculumPanel() {
     setIsNavigating(true)
     setList(null)
     openModule(nextModule.id, 0)
+    readNextBig()
     setTimeout(() => setIsNavigating(false), 400)
   }
 
@@ -419,6 +312,152 @@ export default function CurriculumPanel() {
     const finished = !!m && (completedChapters.includes(id) || doneIn(m, completed) >= m.steps.length)
     const saved = finished ? 0 : lastStepByModule[id] ?? 0
     openModule(id, Math.min(saved, (m?.steps.length ?? 1) - 1))
+    readNextBig()
+  }
+
+  const lists = (
+    <>
+        {/* The lists cover the panel (below the header) while open */}
+        <AnimatePresence>
+          {list === 'chapters' && (
+            <ListOverlay
+              key="chapters"
+              tour="chapter-list"
+              title="📖 Chapters"
+              subtitle={`${CHAPTERS.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CHAPTERS.length} chapters done`}
+              onClose={() => setList(null)}
+            >
+              <ChapterList
+                currentModuleId={module.id}
+                currentStepIndex={currentStepIndex}
+                fresh={completedStepIds.length === 0 && currentModuleIndex <= 0 && currentStepIndex === 0} completed={completed} finished={completedChapters} onSelect={handleModuleSelect} />
+            </ListOverlay>
+          )}
+          {list === 'cards' && (
+            <ListOverlay
+              key="cards"
+              tour="card-list"
+              title="🗂️ Cards in this chapter"
+              subtitle={module.title}
+              onClose={() => setList(null)}
+            >
+              <CardList
+                module={module}
+                currentStepIndex={currentStepIndex}
+                completed={completed}
+                onSelect={(i) => { goToStep(i); setList(null); readNextBig() }}
+              />
+            </ListOverlay>
+          )}
+        </AnimatePresence>
+    </>
+  )
+
+  if (big) {
+    const type = currentStep.type
+    const accent = type === 'learn' ? 'text-violet-300' : type === 'lab' ? 'text-teal-300' : 'text-amber-300'
+    const dot = type === 'learn' ? 'bg-violet-400' : type === 'lab' ? 'bg-teal-400' : 'bg-amber-400'
+    const kind = type === 'learn' ? 'Learn' : type === 'lab' ? 'Guided Lab' : 'Challenge'
+    const primary =
+      'min-h-[48px] px-7 rounded-full text-[16px] font-heading font-extrabold text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed'
+    return (
+      <div className="relative h-full flex flex-col bg-[#100c26] bg-[radial-gradient(ellipse_at_top,rgba(124,58,237,0.16),transparent_60%)]">
+        {/* How far through the chapter: a hairline along the very top */}
+        <div className="absolute top-0 inset-x-0 h-[3px] bg-white/[0.06]">
+          <div
+            className="h-full bg-gradient-to-r from-violet-400 to-teal-300 transition-all duration-500"
+            style={{ width: `${Math.round(((currentStepIndex + 1) / totalSteps) * 100)}%` }}
+          />
+        </div>
+
+        {/* One slim bar: where you are, and the way out */}
+        <header className="flex-shrink-0 h-14 px-3 sm:px-5 flex items-center gap-2 border-b border-white/[0.06]">
+          <button
+            onClick={() => setList((l) => (l === 'chapters' ? null : 'chapters'))}
+            aria-expanded={list === 'chapters'}
+            className="min-w-0 min-h-[40px] flex items-center gap-2 px-3 rounded-full hover:bg-white/[0.07] transition-colors"
+          >
+            <span className="text-lg">{module.emoji}</span>
+            <span className="truncate text-[14px] font-heading font-bold text-white/75">{module.title}</span>
+            <span className="text-[11px] text-white/40">▾</span>
+          </button>
+          <button
+            onClick={() => setList((l) => (l === 'cards' ? null : 'cards'))}
+            aria-expanded={list === 'cards'}
+            title="See all the cards in this chapter"
+            className="flex-shrink-0 min-h-[40px] px-3 rounded-full text-[13px] font-heading font-bold text-white/45 hover:text-white/80 hover:bg-white/[0.07] transition-colors"
+          >
+            Card {currentStepIndex + 1} of {totalSteps}
+          </button>
+          <button
+            onClick={() => setLessonBig(false)}
+            title={buildsHere ? 'Go to the canvas' : 'Make the lesson small'}
+            className="ml-auto flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold text-white/60 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors"
+          >
+            {buildsHere ? 'Go to canvas' : 'Make small'}
+          </button>
+        </header>
+
+        {/* The page */}
+        <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.article
+              key={currentStep.id}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22, ease: 'easeOut' }}
+              className="mx-auto w-full max-w-[680px] px-6 pt-8 sm:pt-12 pb-20"
+            >
+              <p className={`flex items-center gap-2 text-[13px] font-heading font-extrabold uppercase tracking-[0.14em] ${accent}`}>
+                <span className={`w-2 h-2 rounded-full ${dot}`} />
+                {kind}
+              </p>
+              <h1 className="mt-2.5 mb-7 sm:mb-9 text-[30px] sm:text-[34px] leading-[1.15] font-heading font-extrabold text-white tracking-tight">
+                {currentStep.title}
+              </h1>
+              {type === 'learn' && <ReaderLearn step={currentStep} />}
+              {type === 'lab' && <ReaderLab step={currentStep} />}
+              {type === 'challenge' && <ReaderChallenge step={currentStep} />}
+            </motion.article>
+          </AnimatePresence>
+        </div>
+
+        {/* Back and forward, out of the way of the reading */}
+        <footer className="flex-shrink-0 border-t border-white/[0.06] bg-[#100c26]/90 backdrop-blur">
+          <div className="mx-auto w-full max-w-[760px] h-[72px] px-4 flex items-center gap-3">
+          <button
+            onClick={handlePrev}
+            disabled={currentStepIndex === 0 || isNavigating}
+            className="min-h-[48px] px-5 rounded-full text-[15px] font-heading font-bold text-white/60 hover:text-white hover:bg-white/[0.07] transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+          >
+            ← Back
+          </button>
+          <div className="ml-auto flex items-center gap-3">
+            {buildsHere ? (
+              <button
+                onClick={handleLetsDoIt}
+                data-tour="lets-do-it"
+                className={`${primary} bg-gradient-to-r from-teal-400 to-violet-500 shadow-[0_6px_24px_rgba(45,212,191,0.35)] hover:shadow-[0_6px_30px_rgba(45,212,191,0.55)]`}
+              >
+                Let&apos;s do it! 🚀
+              </button>
+            ) : isLastStep ? (
+              <button onClick={handleFinishChapter} disabled={isNavigating} className={`${primary} bg-gradient-to-r from-amber-500 to-orange-500`}>
+                {nextModule ? 'Next chapter →' : '🏁 Finish'}
+              </button>
+            ) : (
+              <button onClick={handleNext} disabled={isNavigating} className={`${primary} bg-gradient-to-r from-violet-500 to-teal-400`}>
+                Next →
+              </button>
+            )}
+          </div>
+          </div>
+        </footer>
+
+        {lists}
+      </div>
+    )
   }
 
   return (
@@ -465,6 +504,16 @@ export default function CurriculumPanel() {
             Card {currentStepIndex + 1} of {totalSteps}
             <span className="text-[11px] text-white/50">▾</span>
           </button>
+          {!guiding && (
+            <button
+              onClick={() => setLessonBig(true)}
+              data-tour="read-big"
+              title="Read this card big"
+              className="ml-auto min-h-[30px] px-2 rounded-lg text-[11px] font-heading font-bold text-violet-200 bg-violet-500/15 border border-violet-400/25 hover:bg-violet-500/25 transition-colors"
+            >
+              📖 Read big
+            </button>
+          )}
           <span className="text-[11px] font-heading font-bold text-white/50">
             {doneHere >= totalSteps ? (isIntro(module) ? '✓ Done' : '✓ Chapter done') : `${doneHere} done`}
           </span>
@@ -551,50 +600,7 @@ export default function CurriculumPanel() {
         )}
       </div>
 
-      {/* The lists cover the panel (below the header) while open */}
-      <AnimatePresence>
-        {list === 'chapters' && (
-          <ListOverlay
-            key="chapters"
-            tour="chapter-list"
-            title="📖 Chapters"
-            subtitle={`${CHAPTERS.filter((m) => completedChapters.includes(m.id) || doneIn(m, completed) >= m.steps.length).length} of ${CHAPTERS.length} chapters done`}
-            onClose={() => setList(null)}
-          >
-            <ChapterList
-              currentModuleId={module.id}
-              currentStepIndex={currentStepIndex}
-              fresh={completedStepIds.length === 0 && currentModuleIndex <= 0 && currentStepIndex === 0} completed={completed} finished={completedChapters} onSelect={handleModuleSelect} />
-          </ListOverlay>
-        )}
-        {list === 'done' && (
-          <ChapterDone
-            key="done"
-            module={module}
-            nextModule={nextModule}
-            completed={completed}
-            finished={completedChapters}
-            onStart={goToNextChapter}
-            onStay={() => setList(null)}
-          />
-        )}
-        {list === 'cards' && (
-          <ListOverlay
-            key="cards"
-            tour="card-list"
-            title="🗂️ Cards in this chapter"
-            subtitle={module.title}
-            onClose={() => setList(null)}
-          >
-            <CardList
-              module={module}
-              currentStepIndex={currentStepIndex}
-              completed={completed}
-              onSelect={(i) => { goToStep(i); setList(null) }}
-            />
-          </ListOverlay>
-        )}
-      </AnimatePresence>
+      {lists}
     </div>
   )
 }

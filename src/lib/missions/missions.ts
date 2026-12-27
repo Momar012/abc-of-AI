@@ -8,7 +8,9 @@ import type { SensorType } from '@/types/rules'
 import type { StepView } from '@/lib/tour/steps'
 import { readViewport } from '@/lib/tour/steps'
 import { canvasBlocks, removeBlocks } from '@/lib/canvas/removeBlocks'
-import { backupCanvas, clearCanvas } from '@/lib/canvas/canvasBackup'
+import { clearCanvas, isCanvasEmpty } from '@/lib/canvas/canvasBackup'
+import { switchWorkspace } from '@/lib/canvas/workspaces'
+import { MISSION } from '@/store/useWorkspaceStore'
 
 /**
  * Mini-missions: short do-it-yourself tasks after the Getting Started tour that make kids comfortable with ABITA.
@@ -603,7 +605,10 @@ export function startMission(id: string) {
   const m = MISSIONS.find((x) => x.id === id)
   if (!m) return
   tidyMission() // blocks from the previous mission are not worth keeping
-  const saved = backupCanvas()
+  // The kid's canvas is put away with its card (it comes back by itself when the mission is over)
+  // and the mission gets an empty one of its own.
+  const saved = !isCanvasEmpty()
+  switchWorkspace(MISSION)
   clearCanvas()
   useUIStore.setState({ curriculumCollapsed: true })
   pointedKeys.clear() // a fresh attempt has to find things again
@@ -612,7 +617,7 @@ export function startMission(id: string) {
   watchPointer()
   // The canvas is empty now (React Flow just hasn't re-rendered yet), so no block counts as old.
   useMissionStore.getState().start(m.id, snapshot([]))
-  if (saved) useUIStore.getState().addToast('🧹 Fresh canvas for your mission! Your blocks are safe. Bring them back when you are done.', 'info')
+  if (saved) useUIStore.getState().addToast('🧹 Fresh canvas for your mission! Your blocks are safe: they come back when the mission is over.', 'info')
 }
 
 /** Mission N is open once mission N-1 is done. */

@@ -75,6 +75,44 @@ function merge(a: Block[], b: Block[]) {
   return [...a, ...b.filter((x) => !ids.has(x.id))]
 }
 
+/** Every block on the canvas, by store array ("sensorBlocks", …). Wires live on the blocks. */
+export type CanvasBlocks = Record<string, Block[]>
+
+/** What only matters while the page is open (results, a running agent or timer): not kept. */
+const RUNTIME: Record<string, (b: Record<string, unknown>) => Record<string, unknown>> = {
+  modelBlocks: ({ testResults: _t, clusterResults: _c, liveResult: _l, ...b }) => ({
+    ...b, testResults: null, clusterResults: null, liveResult: null, testLinkedBlockId: null, testStatus: 'idle',
+  }),
+  rlBlocks: ({ agentPos: _p, agentPath: _a, ...b }) => ({
+    ...b, agentPos: null, agentPath: [], trainingStatus: b.trainingStatus === 'training' ? 'paused' : b.trainingStatus,
+  }),
+  timerBlocks: (b) => ({ ...b, isRunning: false, remainingSeconds: 0, currentOutput: null, lastTriggerInput: null }),
+}
+
+/** A copy of the canvas as it is now (empty arrays left out). */
+export function snapshotCanvas(): CanvasBlocks {
+  const out: CanvasBlocks = {}
+  for (const [store, keys] of CANVAS) {
+    for (const k of keys) {
+      const list = arr(store, k)
+      if (list.length) out[k] = RUNTIME[k] ? (list.map((b) => RUNTIME[k](b as unknown as Record<string, unknown>)) as unknown as Block[]) : list
+    }
+  }
+  return out
+}
+
+/** Replace the whole canvas with these blocks (missing arrays become empty). */
+export function loadCanvas(blocks: CanvasBlocks) {
+  for (const [store, keys] of CANVAS) {
+    if (!keys.some((k) => arr(store, k).length > 0 || (blocks[k]?.length ?? 0) > 0)) continue
+    store.setState(Object.fromEntries(keys.map((k) => [k, blocks[k] ?? []])))
+  }
+  if (useUIStore.getState().selectedBlockId) useUIStore.getState().clearSelectedBlock()
+  useRuleStore.getState().evaluateGraph()
+}
+
+export const hasBlocks = (b: CanvasBlocks | undefined) => !!b && Object.values(b).some((a) => a.length > 0)
+
 export function isCanvasEmpty() {
   return CANVAS.every(([store, keys]) => keys.every((k) => arr(store, k).length === 0))
 }

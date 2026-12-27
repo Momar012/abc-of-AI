@@ -114,10 +114,44 @@ function segmentBody(body: string): Segment[] {
 
 // ── Normal line rendering ────────────────────────────────────────────────────
 
+/** Class names per element: the side panel's compact size, or the big reader's (see LessonReader). */
+const STYLES = {
+  panel: {
+    box: 'text-sm text-white/65 font-body space-y-1',
+    ul: 'space-y-1 mt-1 mb-1',
+    li: 'flex gap-2 items-start',
+    dot: 'mt-1 w-1.5 h-1.5 rounded-full bg-violet-400/60 flex-shrink-0',
+    h1: 'text-base font-heading font-extrabold bg-gradient-to-r from-violet-300 to-teal-300 bg-clip-text text-transparent mt-2 mb-1',
+    h2: 'text-sm font-heading font-bold text-white border-b border-violet-500/30 pb-0.5 mt-2 mb-1',
+    p: 'leading-relaxed',
+    gap: 'h-1.5',
+    tableBox: 'overflow-hidden rounded-lg my-2',
+    table: 'w-full table-auto border-collapse text-xs font-body',
+    th: 'px-2 py-1.5 text-left font-heading font-bold text-white bg-violet-700/60 border border-white/10',
+    td: 'px-2 py-1.5 text-white/70 bg-white/5 border border-white/[0.08]',
+  },
+  reader: {
+    box: 'text-[18px] leading-[1.7] text-white/80 font-body space-y-4',
+    ul: 'space-y-2.5',
+    li: 'flex gap-3 items-start',
+    dot: 'mt-[0.7em] w-[7px] h-[7px] rounded-full bg-teal-300/80 flex-shrink-0',
+    h1: 'text-[24px] leading-tight font-heading font-extrabold text-white !mt-10',
+    h2: 'text-[20px] leading-snug font-heading font-bold text-white !mt-9',
+    p: '',
+    gap: '',
+    tableBox: 'overflow-x-auto rounded-xl ring-1 ring-white/10',
+    table: 'w-full table-auto border-collapse text-[15px] leading-snug font-body',
+    th: 'px-4 py-2.5 text-left font-heading font-bold text-white bg-white/[0.08] border-b border-white/10',
+    td: 'px-4 py-2.5 text-white/75 border-b border-white/[0.06]',
+  },
+}
+type Look = (typeof STYLES)['panel']
+
 function processNormalLines(
   lines: string[],
   nodes: React.ReactNode[],
-  renderInlineFn: (t: string) => React.ReactNode[]
+  renderInlineFn: (t: string) => React.ReactNode[],
+  st: Look
 ) {
   let listItems: React.ReactNode[] = []
   let listKey = 0
@@ -127,7 +161,7 @@ function processNormalLines(
   function flushList() {
     if (listItems.length === 0) return
     nodes.push(
-      <ul key={`ul-${nodes.length}-${listKey++}`} className="space-y-1 mt-1 mb-1">
+      <ul key={`ul-${nodes.length}-${listKey++}`} className={st.ul}>
         {listItems}
       </ul>
     )
@@ -140,12 +174,12 @@ function processNormalLines(
     const [header, ...rest] = tableRows
     const dataRows = rest.filter(r => !isSep(r))
     nodes.push(
-      <div key={`tbl-${nodes.length}-${tableKey++}`} className="overflow-hidden rounded-lg my-2">
-        <table className="w-full table-auto border-collapse text-xs font-body">
+      <div key={`tbl-${nodes.length}-${tableKey++}`} className={st.tableBox}>
+        <table className={st.table}>
           <thead>
             <tr>
               {header.map((cell, ci) => (
-                <th key={ci} className="px-2 py-1.5 text-left font-heading font-bold text-white bg-violet-700/60 border border-white/10">
+                <th key={ci} className={st.th}>
                   {cell}
                 </th>
               ))}
@@ -155,7 +189,7 @@ function processNormalLines(
             {dataRows.map((row, ri) => (
               <tr key={ri}>
                 {row.map((cell, ci) => (
-                  <td key={ci} className="px-2 py-1.5 text-white/70 bg-white/5 border border-white/[0.08]">
+                  <td key={ci} className={st.td}>
                     {cell}
                   </td>
                 ))}
@@ -182,7 +216,7 @@ function processNormalLines(
       flushList()
       flushTable()
       nodes.push(
-        <h2 key={`h1-${nodes.length}-${i}`} className="text-base font-heading font-extrabold bg-gradient-to-r from-violet-300 to-teal-300 bg-clip-text text-transparent mt-2 mb-1">
+        <h2 key={`h1-${nodes.length}-${i}`} className={st.h1}>
           {line.slice(2)}
         </h2>
       )
@@ -190,7 +224,7 @@ function processNormalLines(
       flushList()
       flushTable()
       nodes.push(
-        <h3 key={`h2-${nodes.length}-${i}`} className="text-sm font-heading font-bold text-white border-b border-violet-500/30 pb-0.5 mt-2 mb-1">
+        <h3 key={`h2-${nodes.length}-${i}`} className={st.h2}>
           {line.slice(3)}
         </h3>
       )
@@ -201,8 +235,8 @@ function processNormalLines(
     } else if (line.startsWith('- ')) {
       flushTable()
       listItems.push(
-        <li key={`li-${nodes.length}-${i}`} className="flex gap-2 items-start">
-          <span className="mt-1 w-1.5 h-1.5 rounded-full bg-violet-400/60 flex-shrink-0" />
+        <li key={`li-${nodes.length}-${i}`} className={st.li}>
+          <span className={st.dot} />
           <span>{renderInlineFn(line.slice(2))}</span>
         </li>
       )
@@ -210,10 +244,11 @@ function processNormalLines(
       flushList()
       flushTable()
       if (line.trim() === '') {
-        nodes.push(<div key={`sp-${nodes.length}-${i}`} className="h-1.5" />)
+        // The reader spaces paragraphs itself (space-y), so blank lines add nothing there.
+        if (st.gap) nodes.push(<div key={`sp-${nodes.length}-${i}`} className={st.gap} />)
       } else {
         nodes.push(
-          <p key={`p-${nodes.length}-${i}`} className="leading-relaxed">
+          <p key={`p-${nodes.length}-${i}`} className={st.p || undefined}>
             {renderInlineFn(line)}
           </p>
         )
@@ -229,9 +264,12 @@ function processNormalLines(
 interface Props {
   body: string
   className?: string
+  /** "reader": the big reading view's type sizes and spacing. */
+  look?: 'panel' | 'reader'
 }
 
-export default function SimpleContent({ body, className = '' }: Props) {
+export default function SimpleContent({ body, className = '', look = 'panel' }: Props) {
+  const st = STYLES[look]
   const segments = segmentBody(body)
   const nodes: React.ReactNode[] = []
 
@@ -246,12 +284,12 @@ export default function SimpleContent({ body, className = '' }: Props) {
         )
       )
     } else {
-      processNormalLines(seg.lines, nodes, renderInline)
+      processNormalLines(seg.lines, nodes, renderInline, st)
     }
   })
 
   return (
-    <div className={`text-sm text-white/65 font-body space-y-1 ${className}`}>
+    <div className={`${st.box} ${className}`}>
       {nodes}
     </div>
   )

@@ -44,6 +44,8 @@ interface PersistedState {
   timerBlocks?: TimerBlock[]
   textBlocks?: TextBlock[]
   imageBlocks?: ImageBlock[]
+  /** Whose canvas the blocks above are (a lab card's or the Playground, see useWorkspaceStore). Older saves: the Playground. */
+  workspaceId?: string
 }
 
 export function saveToLocalStorage(state: {
@@ -72,6 +74,7 @@ export function saveToLocalStorage(state: {
   timerBlocks: TimerBlock[]
   textBlocks: TextBlock[]
   imageBlocks: ImageBlock[]
+  workspaceId: string
 }): SaveResult {
   try {
     const toSave: PersistedState = {
@@ -102,6 +105,7 @@ export function saveToLocalStorage(state: {
       })),
       textBlocks: state.textBlocks,
       imageBlocks: state.imageBlocks,
+      workspaceId: state.workspaceId,
     }
     localStorage.setItem(KEY, JSON.stringify(toSave))
     return { ok: true }

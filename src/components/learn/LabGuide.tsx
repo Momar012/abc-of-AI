@@ -7,6 +7,8 @@ import { diagnose, Diagnosis, hintFor, isDone, isStructural, matches, recordCopy
 import { useLabComplete, useLabGuideStore } from '@/store/useLabGuideStore'
 import { useMissionStore } from '@/store/useMissionStore'
 import { useTourStore } from '@/store/useTourStore'
+import { useWorkspaceStore } from '@/store/useWorkspaceStore'
+import { clearCanvas } from '@/lib/canvas/canvasBackup'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
 import SimpleContent, { renderInline } from './SimpleContent'
@@ -126,6 +128,7 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
   const [stuck, setStuck] = useState(false)
   const [showDone, setShowDone] = useState(false)
   const [showAllNext, setShowAllNext] = useState(false)
+  const [confirmStartOver, setConfirmStartOver] = useState(false)
   /** null = the default: open (the kid can Hide it; it used to fold away after the first step, which hid it). */
   const [problemOpen, setProblemOpen] = useState<boolean | null>(null)
   const [diag, setDiag] = useState<(Diagnosis & { test: number }) | null>(null)
@@ -173,6 +176,7 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
     setProblemOpen(null)
     setShowDone(false)
     setShowAllNext(false)
+    setConfirmStartOver(false)
   }, [stepId])
 
   // Watch the canvas and tick steps.
@@ -228,6 +232,9 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
     setHintView(null)
   }
   const startOver = () => {
+    // This lab has a canvas of its own: starting again means an empty one, not old blocks that no longer count.
+    if (useWorkspaceStore.getState().activeId.endsWith(`/${stepId}`)) clearCanvas()
+    setConfirmStartOver(false)
     useLabGuideStore.getState().restart(stepId, takeSnapshot())
     setDiag(null)
     setShowDone(false)
@@ -423,15 +430,28 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
           </ol>
         )}
 
-        {count > 0 && (
+        {count > 0 && !confirmStartOver && (
           <button
             type="button"
-            onClick={startOver}
-            className="self-end text-[11px] font-heading text-white/30 hover:text-white/60"
-            title="Start this lab's checklist again"
+            onClick={() => setConfirmStartOver(true)}
+            className="self-end min-h-[32px] px-2 text-[11px] font-heading text-white/30 hover:text-white/60"
+            title="Clear this lab's canvas and start its steps again"
           >
             ↺ Start over
           </button>
+        )}
+        {count > 0 && confirmStartOver && (
+          <div className="rounded-xl bg-white/[0.05] ring-1 ring-white/10 p-2.5 flex flex-col gap-2">
+            <p className="text-[12px] leading-snug font-body text-white/80">Clear this lab&apos;s canvas and start the steps again?</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={startOver} className={`${BTN} flex-1 text-rose-950 bg-rose-300 hover:bg-rose-200`}>
+                ↺ Yes, start over
+              </button>
+              <button type="button" onClick={() => setConfirmStartOver(false)} className={`${BTN} flex-1 text-white/80 bg-white/10 hover:bg-white/15`}>
+                Keep my work
+              </button>
+            </div>
+          </div>
         )}
       </section>
 

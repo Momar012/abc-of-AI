@@ -28,6 +28,7 @@ import { useRLStore } from '@/store/useRLStore'
 import { useWorkflowStore } from '@/store/useWorkflowStore'
 import { useRuleStore } from '@/store/useRuleStore'
 import { useCanvasStore } from '@/store/useCanvasStore'
+import { useWorkspaceStore } from '@/store/useWorkspaceStore'
 import { createDoubleTapDetector } from '@/hooks/useDoubleTap'
 import { downscaleImage, CANVAS_IMAGE_MAX_DIM } from '@/lib/downscaleImage'
 import LabelledDatasetNode from './nodes/LabelledDatasetNode'
@@ -212,6 +213,37 @@ function RevealOnRequest({ canvasRef }: { canvasRef: React.RefObject<HTMLDivElem
  * right of the Data Panel and left of the settings panel (the built-in fit used the whole canvas,
  * so top blocks ended up tucked under the toolbar).
  */
+/**
+ * Each lab card has its own canvas (see useWorkspaceStore): when it swaps, remember where the old one
+ * was looked at and show the new one the way it was left (or fitted, the first time).
+ */
+function ViewportPerWorkspace() {
+  const flow = useReactFlow()
+  const flowRef = useRef(flow)
+  flowRef.current = flow
+  const activeId = useWorkspaceStore((s) => s.activeId)
+  const prevId = useRef(activeId)
+  useEffect(() => {
+    const was = prevId.current
+    if (was === activeId) return
+    prevId.current = activeId
+    // The blocks have already swapped, but the view is still the old canvas's.
+    useWorkspaceStore.getState().setViewport(was, flowRef.current.getViewport())
+    const saved = useWorkspaceStore.getState().workspaces[activeId]?.viewport
+    if (saved) {
+      flowRef.current.setViewport(saved)
+      return
+    }
+    // A new canvas: a plain view if empty, otherwise fit its blocks once they have been measured.
+    const t = window.setTimeout(() => {
+      if (flowRef.current.getNodes().length) flowRef.current.fitView({ padding: 0.2, maxZoom: 1 })
+      else flowRef.current.setViewport({ x: 0, y: 0, zoom: 1 })
+    }, 80)
+    return () => window.clearTimeout(t)
+  }, [activeId])
+  return null
+}
+
 function FitToFreeSpaceButton({ canvasRef }: { canvasRef: React.RefObject<HTMLDivElement> }) {
   const { getNodes, setViewport } = useReactFlow()
   const fit = () => {
@@ -1301,6 +1333,7 @@ export default function DatasetCanvas() {
         <CanvasPaletteDropHandler canvasRef={canvasRef} />
         <KeepBlocksClearOfSettings canvasRef={canvasRef} />
         <RevealOnRequest canvasRef={canvasRef} />
+        <ViewportPerWorkspace />
       </ReactFlow>
       {textDragRect && (
         <div
