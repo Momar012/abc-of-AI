@@ -112,9 +112,14 @@ export async function idbWrite(ops: WriteOps): Promise<void> {
   })
 }
 
-/** Ask the browser not to clear our data when the disk runs low (Chrome decides without a prompt). */
+/**
+ * Ask the browser not to clear our data when the disk runs low. Chrome, Edge and Safari decide silently;
+ * Firefox shows a permission popup instead, which would puzzle a kid, so it isn't asked there (Firefox keeps
+ * the data anyway unless the disk is nearly full).
+ */
 export function requestPersistentStorage() {
   try {
+    if (/firefox|fxios/i.test(navigator.userAgent)) return
     void navigator.storage?.persist?.()
   } catch {
     /* not supported: fine */
