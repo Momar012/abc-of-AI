@@ -83,7 +83,7 @@ export function useReadAloud(container: React.RefObject<HTMLElement>, cardKey: s
       window.speechSynthesis.speak(u)
     }
     say(0)
-  }, [supported, container, stop])
+  }, [supported, container, stop, clearMark])
 
   // A new card, or leaving the reader, stops the voice.
   useEffect(() => stop, [cardKey, stop])
