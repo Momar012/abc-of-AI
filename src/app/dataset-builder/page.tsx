@@ -17,6 +17,8 @@ import DataBank from '@/components/data-bank/DataBank'
 import DataItemCard from '@/components/data-bank/DataItemCard'
 const DatasetCanvas = dynamic(() => import('@/components/canvas/DatasetCanvas'), { ssr: false })
 import CanvasToolbar from '@/components/canvas/CanvasToolbar'
+import CanvasNameChip from '@/components/canvas/CanvasNameChip'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import BlockInspector from '@/components/inspector/BlockInspector'
 import ModelInspector from '@/components/inspector/ModelInspector'
 import RLInspector from '@/components/inspector/RLInspector'
@@ -120,6 +122,15 @@ export default function DatasetBuilderPage() {
   const tourActive = useTourStore((s) => s.status === 'active')
   const missionActive = useMissionStore((s) => !!s.activeId)
   const showBigLesson = lessonBig && !curriculumCollapsed && !tourActive && !missionActive
+  // The reader grows out of the side column and shrinks back into it, so kids see where the lesson goes.
+  const curriculumColumnRef = useRef<HTMLDivElement>(null)
+  const reduceMotion = useReducedMotion()
+  /** Where the side column is, as a zoom of the full screen (x/y + scale, which always animate smoothly). */
+  const columnZoom = () => {
+    const r = curriculumColumnRef.current?.getBoundingClientRect()
+    if (!r || !r.width || typeof window === 'undefined') return { x: 0, y: 0, scaleX: 1, scaleY: 1 }
+    return { x: r.left, y: r.top, scaleX: r.width / window.innerWidth, scaleY: r.height / window.innerHeight }
+  }
   const modelBlocks = useModelStore((s) => s.modelBlocks)
   const trainedModels = useModelStore((s) => s.trainedModels)
   const rlBlocks = useRLStore((s) => s.rlBlocks)
@@ -501,6 +512,7 @@ export default function DatasetBuilderPage() {
 
           {/* Curriculum column — always a column; collapses to icon strip, never floats */}
           <div
+            ref={curriculumColumnRef}
             className="flex-shrink-0 relative overflow-hidden border-r border-white/10 transition-[width] duration-300 ease-in-out"
             style={{
               width: curriculumCollapsed ? 48 : panelWidth,
@@ -532,9 +544,16 @@ export default function DatasetBuilderPage() {
               </div>
             ) : (
               /* Expanded full panel */
-              <div className="h-full" style={{ width: panelWidth, minWidth: panelWidth }}>
+              <motion.div
+                className="h-full"
+                style={{ width: panelWidth, minWidth: panelWidth }}
+                // Comes in as the reader finishes shrinking into this spot.
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ duration: 0.2, delay: reduceMotion ? 0 : 0.22 }}
+              >
                 <CurriculumPanel />
-              </div>
+              </motion.div>
             )}
             {!curriculumCollapsed && (
               <div
@@ -559,7 +578,7 @@ export default function DatasetBuilderPage() {
               ref={toolbarSlotRef}
               // Right edge clears the Inspector, whose width is breakpoint-based
               // (w-52 / lg:w-56 / xl:w-64 / 2xl:w-80, plus its right-4 inset and a gap).
-              className={`absolute top-4 z-20 flex justify-center pointer-events-none transition-all duration-300 ${
+              className={`absolute top-4 z-20 flex flex-col items-center gap-2 pointer-events-none transition-all duration-300 ${
                 selectedBlockId ? 'right-[15rem] lg:right-[16rem] xl:right-[18rem] 2xl:right-[22rem]' : 'right-4'
               }`}
               style={{
@@ -569,6 +588,7 @@ export default function DatasetBuilderPage() {
               <div data-canvas-toolbar className="pointer-events-auto max-w-full">
                 <CanvasToolbar compact={toolbarCompact} />
               </div>
+              <CanvasNameChip hidden={showBigLesson || tourActive || missionActive} />
             </div>
 
             {/* Floating DataBank (left) */}
@@ -632,11 +652,28 @@ export default function DatasetBuilderPage() {
 
       {/* Read big: the lesson fills the whole screen, header to footer (above the Getting Started pill,
           below the welcome and tour cards). */}
-      {showBigLesson && (
-        <div data-lesson-big className="fixed inset-0 z-[9500]">
-          <CurriculumPanel big />
-        </div>
-      )}
+      <AnimatePresence custom={columnZoom()}>
+        {showBigLesson && (
+          <motion.div
+            key="reader"
+            data-lesson-big
+            className="fixed inset-0 z-[9500] overflow-hidden"
+            style={{ transformOrigin: '0 0' }}
+            custom={columnZoom()}
+            variants={{
+              side: (z: ReturnType<typeof columnZoom>) =>
+                reduceMotion ? { opacity: 0 } : { ...z, opacity: 0.3, borderRadius: 24 },
+              open: { x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1, borderRadius: 0 },
+            }}
+            initial="side"
+            animate="open"
+            exit="side"
+            transition={{ duration: reduceMotion ? 0.15 : 0.38, ease: [0.32, 0.72, 0, 1] }}
+          >
+            <CurriculumPanel big />
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <BadgeToast />
       <EducationalOverlay />

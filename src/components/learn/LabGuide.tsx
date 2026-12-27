@@ -8,7 +8,7 @@ import { useLabComplete, useLabGuideStore } from '@/store/useLabGuideStore'
 import { useMissionStore } from '@/store/useMissionStore'
 import { useTourStore } from '@/store/useTourStore'
 import { useWorkspaceStore } from '@/store/useWorkspaceStore'
-import { clearCanvas } from '@/lib/canvas/canvasBackup'
+import { clearCanvas, isCanvasEmpty } from '@/lib/canvas/canvasBackup'
 import type { StepView } from '@/lib/tour/steps'
 import HintOverlay from '@/components/tour/HintOverlay'
 import SimpleContent, { renderInline } from './SimpleContent'
@@ -129,6 +129,8 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
   const [showDone, setShowDone] = useState(false)
   const [showAllNext, setShowAllNext] = useState(false)
   const [confirmStartOver, setConfirmStartOver] = useState(false)
+  /** This lab's own canvas has nothing on it (updated with the step checks). */
+  const [canvasEmpty, setCanvasEmpty] = useState(false)
   /** null = the default: open (the kid can Hide it; it used to fold away after the first step, which hid it). */
   const [problemOpen, setProblemOpen] = useState<boolean | null>(null)
   const [diag, setDiag] = useState<(Diagnosis & { test: number }) | null>(null)
@@ -183,6 +185,7 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
   useEffect(() => {
     if (!mounted || preview) return
     const id = window.setInterval(() => {
+      setCanvasEmpty(useWorkspaceStore.getState().activeId.endsWith(`/${stepId}`) && isCanvasEmpty())
       const store = useLabGuideStore.getState()
       const snap = store.snapshots[stepId] ?? []
       const have = new Set(store.ticked[stepId] ?? [])
@@ -257,6 +260,9 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
   const upcoming = stepsDone ? [] : lines.map((l, i) => ({ l, i })).filter(({ i }) => i > current && !tickedSet.has(i))
   const peek = showAllNext ? upcoming : upcoming.slice(0, PEEK)
   const cur = current >= 0 ? lines[current] : null
+  /** Every step is ticked, yet this lab's canvas is empty although the lab builds blocks on it. */
+  const doneBefore =
+    !preview && stepsDone && canvasEmpty && lines.some((l) => l.action.type === 'add' || l.action.type === 'connect')
 
   return (
     <div className={`flex flex-col gap-3 ${preview ? 'pointer-events-none select-none' : ''}`}>
@@ -317,6 +323,18 @@ export default function LabGuide({ stepId, lines, parts, preview = false }: Prop
               </AnimatePresence>
             </div>
           )}
+        </section>
+      )}
+
+      {/* Finished before labs had their own canvas (or the build was cleared since): say so, instead of
+          "All steps done" next to an empty canvas. */}
+      {doneBefore && (
+        <section className="rounded-2xl bg-gradient-to-br from-teal-400/[0.14] to-violet-500/[0.10] ring-1 ring-teal-300/25 p-3.5 flex flex-col gap-2.5">
+          <p className="text-[14px] leading-snug font-heading font-extrabold text-white">🎉 You finished this lab before!</p>
+          <p className="text-[12.5px] leading-snug font-body text-white/70">Your canvas is empty now. Want to build it again for practice?</p>
+          <button type="button" onClick={startOver} className={`${BTN} self-start text-teal-950 bg-teal-300 hover:bg-teal-200`}>
+            ↺ Build it again
+          </button>
         </section>
       )}
 

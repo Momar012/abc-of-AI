@@ -358,6 +358,7 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
     const accent = type === 'learn' ? 'text-violet-300' : type === 'lab' ? 'text-teal-300' : 'text-amber-300'
     const dot = type === 'learn' ? 'bg-violet-400' : type === 'lab' ? 'bg-teal-400' : 'bg-amber-400'
     const kind = type === 'learn' ? 'Learn' : type === 'lab' ? 'Guided Lab' : 'Challenge'
+    const upcoming = module.steps[currentStepIndex + 1] ?? null
     const primary =
       'min-h-[48px] px-7 rounded-full text-[16px] font-heading font-extrabold text-white transition-all disabled:opacity-30 disabled:cursor-not-allowed'
     return (
@@ -429,11 +430,11 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
           <button
             onClick={handlePrev}
             disabled={currentStepIndex === 0 || isNavigating}
-            className="min-h-[48px] px-5 rounded-full text-[15px] font-heading font-bold text-white/60 hover:text-white hover:bg-white/[0.07] transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
+            className="flex-shrink-0 min-h-[48px] px-5 rounded-full text-[15px] font-heading font-bold text-white/60 hover:text-white hover:bg-white/[0.07] transition-colors disabled:opacity-25 disabled:cursor-not-allowed"
           >
             ← Back
           </button>
-          <div className="ml-auto flex items-center gap-3">
+          <div className="ml-auto min-w-0 flex items-center gap-3">
             {buildsHere ? (
               <button
                 onClick={handleLetsDoIt}
@@ -443,12 +444,33 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
                 Let&apos;s do it! 🚀
               </button>
             ) : isLastStep ? (
-              <button onClick={handleFinishChapter} disabled={isNavigating} className={`${primary} bg-gradient-to-r from-amber-500 to-orange-500`}>
-                {nextModule ? 'Next chapter →' : '🏁 Finish'}
+              <button
+                onClick={handleFinishChapter}
+                disabled={isNavigating}
+                title={nextModule ? `Next chapter: ${nextModule.title}` : 'Finish the book'}
+                className={`${primary} max-w-full flex items-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500`}
+              >
+                {nextModule ? (
+                  <>
+                    <span className="flex-shrink-0">Next chapter:</span>
+                    <span className="truncate font-bold opacity-90">{nextModule.emoji} {nextModule.title}</span>
+                    <span className="flex-shrink-0">→</span>
+                  </>
+                ) : (
+                  '🏁 Finish'
+                )}
               </button>
             ) : (
-              <button onClick={handleNext} disabled={isNavigating} className={`${primary} bg-gradient-to-r from-violet-500 to-teal-400`}>
-                Next →
+              // Say what comes next, so "how much more?" has an answer.
+              <button
+                onClick={handleNext}
+                disabled={isNavigating}
+                title={upcoming ? `Next: ${upcoming.title}` : 'Next'}
+                className={`${primary} max-w-full flex items-center gap-2 bg-gradient-to-r from-violet-500 to-teal-400`}
+              >
+                <span className="flex-shrink-0">Next{upcoming ? ':' : ''}</span>
+                {upcoming && <span className="truncate font-bold opacity-90">{upcoming.title.replace(/\s+/g, ' ')}</span>}
+                <span className="flex-shrink-0">→</span>
               </button>
             )}
           </div>
