@@ -12,6 +12,7 @@ import { claimContents, onSkipContents, takeContentsRequest, onRequestContents, 
 import { parseLab, isGuidable, splitLab } from '@/lib/guide/parseLab'
 import { LearnStepView, LabStepView, ChallengeStepView, TYPE_DOT, TYPE_LABEL } from './StepViews'
 import { ReaderLearn, ReaderLab, ReaderChallenge } from './ReaderViews'
+import { useReadAloud } from './useReadAloud'
 import { useWorkspaceStore, labWorkspaceId } from '@/store/useWorkspaceStore'
 
 function SidebarIcon() {
@@ -200,6 +201,10 @@ function CardList({
   )
 }
 
+/** The reader's text sizes (Aa). */
+const READER_ZOOM = [1, 1.12, 1.25] as const
+const READER_SIZE_NAME = ['normal', 'large', 'extra large'] as const
+
 // ── Main Panel ────────────────────────────────────────────────────────────────
 
 /**
@@ -211,6 +216,8 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
     useCurriculumStore()
   const toggleCurriculumPanel = useUIStore((s) => s.toggleCurriculumPanel)
   const setLessonBig = useUIStore((s) => s.setLessonBig)
+  const readerSize = useUIStore((s) => s.readerSize)
+  const cycleReaderSize = useUIStore((s) => s.cycleReaderSize)
   const tourActive = useTourStore((s) => s.status === 'active')
   const missionActive = useMissionStore((s) => !!s.activeId)
   const guiding = tourActive || missionActive
@@ -251,6 +258,9 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
   useEffect(() => {
     scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
   }, [currentStep.id])
+
+  // "Read to me" (big reader only): stops by itself on a new card or when the reader closes.
+  const readAloud = useReadAloud(scrollRef, `${big}:${currentStep.id}`)
 
   /** Lab and Challenge cards are built on a canvas of their own. */
   const buildsHere = currentStep.type === 'lab' || currentStep.type === 'challenge'
@@ -390,10 +400,38 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
           >
             Card {currentStepIndex + 1} of {totalSteps}
           </button>
+          {readAloud.supported && (
+            <button
+              onClick={readAloud.reading ? readAloud.stop : readAloud.start}
+              aria-pressed={readAloud.reading}
+              title={readAloud.reading ? 'Stop reading' : 'Read this card out loud'}
+              className={`ml-auto flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold transition-colors ${
+                readAloud.reading
+                  ? 'text-teal-950 bg-teal-300 hover:bg-teal-200'
+                  : 'text-teal-100 bg-teal-400/15 hover:bg-teal-400/25'
+              }`}
+            >
+              {readAloud.reading ? '⏹ Stop' : '🔊 Read to me'}
+            </button>
+          )}
+          <button
+            onClick={cycleReaderSize}
+            title={`Text size: ${READER_SIZE_NAME[readerSize]} (tap to change)`}
+            aria-label={`Text size: ${READER_SIZE_NAME[readerSize]}`}
+            className={`${readAloud.supported ? '' : 'ml-auto '}flex-shrink-0 min-h-[40px] min-w-[52px] px-3 rounded-full flex items-end justify-center gap-0.5 font-heading font-extrabold text-white/70 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors`}
+          >
+            <span className="text-[12px] leading-[1.6]">A</span>
+            <span className="text-[17px] leading-[1.35]">a</span>
+            <span className="ml-1 mb-[0.55em] flex gap-[3px]">
+              {[0, 1, 2].map((i) => (
+                <span key={i} className={`w-[4px] h-[4px] rounded-full ${i <= readerSize ? 'bg-teal-300' : 'bg-white/20'}`} />
+              ))}
+            </span>
+          </button>
           <button
             onClick={() => setLessonBig(false)}
             title={buildsHere ? 'Go to the canvas' : 'Make the lesson small'}
-            className="ml-auto flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold text-white/60 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors"
+            className="flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold text-white/60 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors"
           >
             {buildsHere ? 'Go to canvas' : 'Make small'}
           </button>
@@ -409,8 +447,10 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.22, ease: 'easeOut' }}
               className="mx-auto w-full max-w-[680px] px-6 pt-8 sm:pt-12 pb-20"
+              // Aa: zoom scales every type size and the column together, so lines keep the same length in words.
+              style={{ zoom: READER_ZOOM[readerSize] }}
             >
-              <p className={`flex items-center gap-2 text-[13px] font-heading font-extrabold uppercase tracking-[0.14em] ${accent}`}>
+              <p data-noread className={`flex items-center gap-2 text-[13px] font-heading font-extrabold uppercase tracking-[0.14em] ${accent}`}>
                 <span className={`w-2 h-2 rounded-full ${dot}`} />
                 {kind}
               </p>

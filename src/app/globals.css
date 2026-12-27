@@ -287,3 +287,12 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(139, 92, 246, 0.8);
 }
+
+/* "Read to me" in the big reader: the paragraph being read aloud (see useReadAloud). */
+[data-reading] {
+  background: rgba(45, 212, 191, 0.12);
+  box-shadow: 0 0 0 8px rgba(45, 212, 191, 0.12);
+  border-radius: 8px;
+  color: #fff;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+}

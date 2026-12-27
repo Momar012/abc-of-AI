@@ -32,6 +32,8 @@ interface UIState {
   hasAutoCollapsedForCompactView: boolean
   /** The lesson card is read big (most of the screen) before the kid builds: see LessonReader. */
   lessonBig: boolean
+  /** Text size in the big reader: 0 normal, 1 large, 2 extra large (remembered). */
+  readerSize: 0 | 1 | 2
 
   addToast: (message: string, type?: Toast['type']) => void
   removeToast: (id: string) => void
@@ -61,6 +63,7 @@ interface UIState {
   flashBlock: (id: string) => void
   setHasAutoCollapsedForCompactView: () => void
   setLessonBig: (big: boolean) => void
+  cycleReaderSize: () => void
 }
 
 export const useUIStore = create<UIState>()(persist((set) => ({
@@ -86,6 +89,7 @@ export const useUIStore = create<UIState>()(persist((set) => ({
   justAddedBlockId: null,
   hasAutoCollapsedForCompactView: false,
   lessonBig: true,
+  readerSize: 0,
 
   addToast: (message, type = 'info') =>
     set((s) => ({
@@ -149,6 +153,7 @@ export const useUIStore = create<UIState>()(persist((set) => ({
 
   setHasAutoCollapsedForCompactView: () => set({ hasAutoCollapsedForCompactView: true }),
   setLessonBig: (big) => set({ lessonBig: big }),
+  cycleReaderSize: () => set((s) => ({ readerSize: ((s.readerSize + 1) % 3) as 0 | 1 | 2 })),
 }), {
   name: 'abcai_ui_panels_v2',
   partialize: (s) => ({
@@ -156,5 +161,6 @@ export const useUIStore = create<UIState>()(persist((set) => ({
     curriculumCollapsed: s.curriculumCollapsed, dataBankWidth: s.dataBankWidth,
     hasAutoCollapsedForCompactView: s.hasAutoCollapsedForCompactView,
     firstVisit: s.firstVisit,
+    readerSize: s.readerSize,
   }),
 }))

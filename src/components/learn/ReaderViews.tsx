@@ -21,21 +21,28 @@ function Section({ label, tone = 'text-teal-200/80', children }: { label: string
   )
 }
 
-function Callout({ icon, children, tone }: { icon: string; children: React.ReactNode; tone: string }) {
+function Callout({ icon, children, tone, label }: { icon: string; children: React.ReactNode; tone: string; label?: string }) {
   return (
     <div className={`mt-10 flex gap-4 rounded-2xl px-5 py-4 ${tone}`}>
       <span className="text-[22px] leading-none mt-1 flex-shrink-0">{icon}</span>
-      <div className="text-[17px] leading-[1.65]">{children}</div>
+      <div className="text-[17px] leading-[1.65]">
+        {label && <p className="mb-1 text-[12px] font-heading font-extrabold uppercase tracking-[0.14em] opacity-70">{label}</p>}
+        <p>{children}</p>
+      </div>
     </div>
   )
 }
 
+/** The card's first paragraph reads as its opening line: a little bigger and brighter than the rest. */
+const LEAD = '[&>p:first-of-type]:text-[21px] [&>p:first-of-type]:leading-[1.55] [&>p:first-of-type]:text-white/90'
+
 export function ReaderLearn({ step }: { step: LearnStep }) {
   return (
     <>
-      <SimpleContent body={step.body} look="reader" />
+      <SimpleContent body={step.body} look="reader" className={LEAD} />
+      {/* The tip closes the card as the one thing to remember. */}
       {step.tip && (
-        <Callout icon="💡" tone="bg-amber-300/[0.08] text-amber-100/90">
+        <Callout icon="💡" label="Key idea" tone="bg-amber-300/[0.08] text-amber-100/90">
           {renderInline(step.tip)}
         </Callout>
       )}
@@ -124,7 +131,7 @@ export function ReaderChallenge({ step }: { step: ChallengeStep }) {
   const [hintOpen, setHintOpen] = useState(false)
   return (
     <>
-      <SimpleContent body={step.prompt} look="reader" />
+      <SimpleContent body={step.prompt} look="reader" className={LEAD} />
       {step.successHint && (
         <div className="mt-10">
           <button
