@@ -9,7 +9,8 @@ import { useUIStore } from '@/store/useUIStore'
 
 /**
  * Missions start on an empty canvas. Before clearing, the kid's blocks are put aside here
- * (localStorage, so a refresh doesn't lose them) and can be brought back once missions are done.
+ * (saved with the project by src/lib/storage/projectStorage.ts, so a refresh doesn't lose them) and can be
+ * brought back once missions are done.
  * Wires live on the blocks themselves (e.g. a condition's sensor id), so restoring blocks restores the wiring too.
  * Data Bank items, trained models and badges are not canvas blocks and are never touched.
  */
@@ -32,41 +33,41 @@ const CANVAS: Array<[AnyStore, string[]]> = [
 
 type Backup = Record<string, Block[]>
 
-const KEY = 'abcai_canvas_backup_v1'
-/** Used when localStorage is full, so the backup at least lasts until the page is closed. */
-let memoryBackup: Backup | null = null
+/** The old localStorage home of the backup (read once, when moving the project to IndexedDB). */
+export const BACKUP_KEY = 'abcai_canvas_backup_v1'
+/** The put-aside blocks. Loaded with the project (setCanvasBackupFromStorage); saved by projectStorage. */
+let backup: Backup | null = null
 
 const arr = (store: AnyStore, key: string) => ((store.getState() as Record<string, unknown>)[key] as Block[] | undefined) ?? []
 
-function readBackup(): Backup | null {
-  if (memoryBackup) return memoryBackup
-  try {
-    const raw = typeof window !== 'undefined' ? localStorage.getItem(KEY) : null
-    return raw ? (JSON.parse(raw) as Backup) : null
-  } catch {
-    return null
-  }
-}
+const readBackup = (): Backup | null => backup
 
 const hasAny = (b: Backup | null) => !!b && Object.values(b).some((a) => a.length > 0)
 
-/** Whether there are put-aside blocks to bring back (drives the "Bring back my blocks" button). */
-export const useCanvasBackupStore = create<{ hasBackup: boolean; refresh: () => void }>((set) => ({
+/**
+ * Whether there are put-aside blocks to bring back (drives the "Bring back my blocks" button).
+ * `version` goes up on every change, so the project's save knows to write the backup again.
+ */
+export const useCanvasBackupStore = create<{ hasBackup: boolean; version: number; refresh: () => void }>((set) => ({
   hasBackup: false,
-  refresh: () => set({ hasBackup: hasAny(readBackup()) }),
+  version: 0,
+  refresh: () => set((s) => ({ hasBackup: hasAny(readBackup()), version: s.version + 1 })),
 }))
 
 const refresh = () => useCanvasBackupStore.getState().refresh()
 
 function writeBackup(b: Backup | null) {
-  memoryBackup = null
-  try {
-    if (b && hasAny(b)) localStorage.setItem(KEY, JSON.stringify(b))
-    else localStorage.removeItem(KEY)
-  } catch {
-    memoryBackup = b
-  }
+  backup = b && hasAny(b) ? b : null
   refresh()
+}
+
+/** The backup to save (null when there is none). */
+export const getCanvasBackup = (): CanvasBlocks | null => backup
+
+/** Set the backup that was loaded with the project (does not count as a change to save). */
+export function setCanvasBackupFromStorage(b: CanvasBlocks | null) {
+  backup = b && hasAny(b) ? b : null
+  useCanvasBackupStore.setState({ hasBackup: hasAny(backup) })
 }
 
 /** Merge two lists of blocks, skipping ids that are already in the first. */

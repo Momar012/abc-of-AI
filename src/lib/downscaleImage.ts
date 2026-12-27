@@ -1,6 +1,5 @@
-// Everything the app saves shares Chrome's ~5 MB per-site localStorage, and a
-// single phone photo is 3–6 MB as text. Shrinking images before they're stored
-// keeps a project from silently hitting that limit and losing work.
+// Pictures are saved on the device (IndexedDB, see src/lib/storage/projectStorage.ts). A phone photo is 3–6 MB;
+// shrinking it first keeps the project small, loading fast and training quick, and loses nothing the model can see.
 
 /** Data Bank photos: MobileNet only ever looks at 224×224, so 320 px loses nothing for training. */
 export const BANK_IMAGE_MAX_DIM = 320

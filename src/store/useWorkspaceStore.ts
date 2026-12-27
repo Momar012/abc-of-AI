@@ -1,5 +1,4 @@
 import { create } from 'zustand'
-import { persist, createJSONStorage } from 'zustand/middleware'
 import type { CanvasBlocks } from '@/lib/canvas/canvasBackup'
 
 /**
@@ -8,7 +7,8 @@ import type { CanvasBlocks } from '@/lib/canvas/canvasBackup'
  * trained models are shared by all of them (later labs use what earlier ones made).
  *
  * The canvas on screen is the ACTIVE workspace. Its blocks live in the usual stores and are saved with
- * the rest of the app (abcai_dataset_v1, which also records whose blocks they are); the others wait here.
+ * the rest of the project (which also records whose blocks they are); the others wait here.
+ * Saved and loaded with the project by src/lib/storage/projectStorage.ts (IndexedDB).
  * Ids: "playground", "mission" (never kept) or "<chapter id>/<card id>".
  * Kept per workspace so a future student account can sync them (progress + projects) as they are.
  */
@@ -39,46 +39,34 @@ interface WorkspaceState {
   markStarted: (id: string) => void
 }
 
-/** A full localStorage must not throw out of set() (the kid would lose the switch); the in-memory state still works. */
-const safeStorage = createJSONStorage(() => ({
-  getItem: (k: string) => localStorage.getItem(k),
-  setItem: (k: string, v: string) => {
-    try {
-      localStorage.setItem(k, v)
-    } catch {
-      /* quota: the page's own save warns the kid */
-    }
-  },
-  removeItem: (k: string) => localStorage.removeItem(k),
-}))
+/** The old localStorage home of the workspaces (read once, when moving the project to IndexedDB). */
+export const WORKSPACES_KEY = 'abcai_workspaces_v1'
 
-export const useWorkspaceStore = create<WorkspaceState>()(
-  persist(
-    (set) => ({
-      activeId: PLAYGROUND,
-      workspaces: {},
-      started: {},
-      put: (id, blocks, viewport) =>
-        set((s) => {
-          if (id === MISSION) return s
-          const was = s.workspaces[id]
-          return { workspaces: { ...s.workspaces, [id]: { blocks, viewport: viewport ?? was?.viewport, updatedAt: Date.now() } } }
-        }),
-      setActive: (id) => set({ activeId: id }),
-      setViewport: (id, viewport) =>
-        set((s) => {
-          if (id === MISSION) return s
-          const was = s.workspaces[id]
-          return { workspaces: { ...s.workspaces, [id]: { blocks: was?.blocks ?? {}, updatedAt: was?.updatedAt ?? Date.now(), viewport } } }
-        }),
-      remove: (id) =>
-        set((s) => {
-          if (!s.workspaces[id]) return s
-          const { [id]: _gone, ...rest } = s.workspaces
-          return { workspaces: rest }
-        }),
-      markStarted: (id) => set((s) => (s.started[id] ? s : { started: { ...s.started, [id]: true } })),
+/** What is saved: everything but the actions. */
+export type WorkspacesData = Pick<WorkspaceState, 'activeId' | 'workspaces' | 'started'>
+
+export const useWorkspaceStore = create<WorkspaceState>()((set) => ({
+  activeId: PLAYGROUND,
+  workspaces: {},
+  started: {},
+  put: (id, blocks, viewport) =>
+    set((s) => {
+      if (id === MISSION) return s
+      const was = s.workspaces[id]
+      return { workspaces: { ...s.workspaces, [id]: { blocks, viewport: viewport ?? was?.viewport, updatedAt: Date.now() } } }
     }),
-    { name: 'abcai_workspaces_v1', version: 1, storage: safeStorage }
-  )
-)
+  setActive: (id) => set({ activeId: id }),
+  setViewport: (id, viewport) =>
+    set((s) => {
+      if (id === MISSION) return s
+      const was = s.workspaces[id]
+      return { workspaces: { ...s.workspaces, [id]: { blocks: was?.blocks ?? {}, updatedAt: was?.updatedAt ?? Date.now(), viewport } } }
+    }),
+  remove: (id) =>
+    set((s) => {
+      if (!s.workspaces[id]) return s
+      const { [id]: _gone, ...rest } = s.workspaces
+      return { workspaces: rest }
+    }),
+  markStarted: (id) => set((s) => (s.started[id] ? s : { started: { ...s.started, [id]: true } })),
+}))

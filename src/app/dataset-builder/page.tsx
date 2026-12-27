@@ -49,7 +49,9 @@ import { useWorkflowStore } from '@/store/useWorkflowStore'
 import { useRuleStore } from '@/store/useRuleStore'
 import { useCanvasStore } from '@/store/useCanvasStore'
 import { useDragFromBank } from '@/hooks/useDragFromBank'
-import { saveToLocalStorage, loadFromLocalStorage } from '@/store/persistence'
+import type { SaveResult } from '@/store/persistence'
+import { loadProject, scheduleSave, startSaving, storageMode } from '@/lib/storage/projectStorage'
+import { setCanvasBackupFromStorage } from '@/lib/canvas/canvasBackup'
 import { useCurriculumStore } from '@/store/useCurriculumStore'
 import { useWorkspaceStore, PLAYGROUND } from '@/store/useWorkspaceStore'
 import { useTourStore } from '@/store/useTourStore'
@@ -151,7 +153,8 @@ export default function DatasetBuilderPage() {
   const imageBlocks = useCanvasStore((s) => s.imageBlocks)
   const workspaceId = useWorkspaceStore((s) => s.activeId)
 
-  // Hydrate from localStorage on mount
+  // Load the saved project on mount (IndexedDB, see src/lib/storage/projectStorage.ts). Loading is async:
+  // saving stays off until it has finished, so an empty page can never overwrite the kid's work.
   const hydrated = useRef(false)
   const [workspacesReady, setWorkspacesReady] = useState(false)
   // Dev only: editing a store file hot-reloads it as a brand-new, EMPTY store while this page stays
@@ -168,69 +171,78 @@ export default function DatasetBuilderPage() {
   useEffect(() => {
     if (hydrated.current) return
     hydrated.current = true
-    const saved = loadFromLocalStorage()
-    if (saved) {
-      useDatasetStore.setState({
-        bankItems: saved.bankItems,
-        labelledBlocks: saved.labelledBlocks,
-        unlabelledBlocks: saved.unlabelledBlocks,
-        splitConfig: saved.splitConfig,
-        currentDatasetName: saved.currentDatasetName ?? 'My Dataset',
-        savedDatasets: saved.savedDatasets ?? [],
-      })
-      useUIStore.setState({ earnedBadges: saved.earnedBadges })
-      useModelStore.setState({
-        modelBlocks: saved.modelBlocks ?? [],
-        trainedModels: saved.trainedModels ?? [],
-      })
-      if (saved.rlBlocks) {
-        useRLStore.setState({ rlBlocks: saved.rlBlocks })
+    // No cancelling on unmount: React's dev double-mount would cancel the only load (hydrated stops a second one).
+    void loadProject().then((loaded) => {
+      const saved = loaded.project
+      if (saved) {
+        useDatasetStore.setState({
+          bankItems: saved.bankItems,
+          labelledBlocks: saved.labelledBlocks,
+          unlabelledBlocks: saved.unlabelledBlocks,
+          splitConfig: saved.splitConfig,
+          currentDatasetName: saved.currentDatasetName ?? 'My Dataset',
+          savedDatasets: saved.savedDatasets ?? [],
+        })
+        useUIStore.setState({ earnedBadges: saved.earnedBadges })
+        useModelStore.setState({
+          modelBlocks: saved.modelBlocks ?? [],
+          trainedModels: saved.trainedModels ?? [],
+        })
+        if (saved.rlBlocks) {
+          useRLStore.setState({ rlBlocks: saved.rlBlocks })
+        }
+        if (saved.doorBlocks) {
+          useWorkflowStore.setState({ doorBlocks: saved.doorBlocks })
+        }
+        if (saved.bulbBlocks) {
+          useWorkflowStore.setState({ bulbBlocks: saved.bulbBlocks })
+        }
+        if (saved.sensorBlocks) {
+          useRuleStore.setState({ sensorBlocks: saved.sensorBlocks })
+        }
+        if (saved.conditionBlocks) {
+          useRuleStore.setState({ conditionBlocks: saved.conditionBlocks })
+        }
+        if (saved.switchBlocks) {
+          useRuleStore.setState({ switchBlocks: saved.switchBlocks })
+        }
+        if (saved.logicBlocks) {
+          useRuleStore.setState({ logicBlocks: saved.logicBlocks })
+        }
+        if (saved.fanBlocks) {
+          useRuleStore.setState({ fanBlocks: saved.fanBlocks })
+        }
+        if (saved.alarmBlocks) {
+          useRuleStore.setState({ alarmBlocks: saved.alarmBlocks })
+        }
+        if (saved.acBlocks) {
+          useRuleStore.setState({ acBlocks: saved.acBlocks })
+        }
+        if (saved.phoneUnlockBlocks) {
+          useRuleStore.setState({ phoneUnlockBlocks: saved.phoneUnlockBlocks })
+        }
+        if (saved.displayBlocks) {
+          useRuleStore.setState({ displayBlocks: saved.displayBlocks })
+        }
+        if (saved.binBlocks) {
+          useRuleStore.setState({ binBlocks: saved.binBlocks })
+        }
+        if (saved.timerBlocks) {
+          useRuleStore.setState({ timerBlocks: saved.timerBlocks })
+        }
+        if (saved.textBlocks || saved.imageBlocks) {
+          useCanvasStore.setState({ textBlocks: saved.textBlocks ?? [], imageBlocks: saved.imageBlocks ?? [] })
+        }
       }
-      if (saved.doorBlocks) {
-        useWorkflowStore.setState({ doorBlocks: saved.doorBlocks })
+      if (loaded.workspaces) useWorkspaceStore.setState(loaded.workspaces)
+      setCanvasBackupFromStorage(loaded.backup)
+      reconcileWorkspace(saved?.workspaceId)
+      startSaving(handleSaveResult)
+      setWorkspacesReady(true)
+      if (storageMode() === 'off') {
+        addToast("⚠️ We couldn't open your saved work just now. Please refresh the page (your work is safe).", 'warn')
       }
-      if (saved.bulbBlocks) {
-        useWorkflowStore.setState({ bulbBlocks: saved.bulbBlocks })
-      }
-      if (saved.sensorBlocks) {
-        useRuleStore.setState({ sensorBlocks: saved.sensorBlocks })
-      }
-      if (saved.conditionBlocks) {
-        useRuleStore.setState({ conditionBlocks: saved.conditionBlocks })
-      }
-      if (saved.switchBlocks) {
-        useRuleStore.setState({ switchBlocks: saved.switchBlocks })
-      }
-      if (saved.logicBlocks) {
-        useRuleStore.setState({ logicBlocks: saved.logicBlocks })
-      }
-      if (saved.fanBlocks) {
-        useRuleStore.setState({ fanBlocks: saved.fanBlocks })
-      }
-      if (saved.alarmBlocks) {
-        useRuleStore.setState({ alarmBlocks: saved.alarmBlocks })
-      }
-      if (saved.acBlocks) {
-        useRuleStore.setState({ acBlocks: saved.acBlocks })
-      }
-      if (saved.phoneUnlockBlocks) {
-        useRuleStore.setState({ phoneUnlockBlocks: saved.phoneUnlockBlocks })
-      }
-      if (saved.displayBlocks) {
-        useRuleStore.setState({ displayBlocks: saved.displayBlocks })
-      }
-      if (saved.binBlocks) {
-        useRuleStore.setState({ binBlocks: saved.binBlocks })
-      }
-      if (saved.timerBlocks) {
-        useRuleStore.setState({ timerBlocks: saved.timerBlocks })
-      }
-      if (saved.textBlocks || saved.imageBlocks) {
-        useCanvasStore.setState({ textBlocks: saved.textBlocks ?? [], imageBlocks: saved.imageBlocks ?? [] })
-      }
-    }
-    reconcileWorkspace(saved?.workspaceId)
-    setWorkspacesReady(true)
+    })
     // First-visit welcome is now the Getting Started WelcomeCard (driven by useTourStore).
     // Re-runs only when a store was hot-reloaded (see storeGen above).
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -309,57 +321,54 @@ export default function DatasetBuilderPage() {
     return () => window.removeEventListener('resize', clampPanelWidths)
   }, [panelWidth, dataBankWidth, setPanelWidth, setDataBankWidth])
 
-  // Persist on every change (debounced so rapid typing doesn't serialize the whole app state per keystroke)
-  const saveTimer = useRef<ReturnType<typeof setTimeout>>()
   // Tracks whether we've already warned about the *current* run of save failures,
-  // so a kid editing while over quota gets one toast, not one every 500ms.
+  // so a kid editing while out of space gets one toast, not one every save.
   const hasWarnedSaveFailureRef = useRef(false)
+  const handleSaveResult = (result: SaveResult) => {
+    if (result.ok) {
+      hasWarnedSaveFailureRef.current = false
+    } else if (!hasWarnedSaveFailureRef.current) {
+      hasWarnedSaveFailureRef.current = true
+      useUIStore.getState().addToast(
+        result.quotaExceeded
+          ? "⚠️ There's no room left to save your project! Delete some pictures or old saved datasets in the Data Bank."
+          : "⚠️ We couldn't save your work just now. Try refreshing, or check your browser's storage settings.",
+        'warn'
+      )
+    }
+  }
+  // Save on every change (scheduleSave waits until changes pause, so typing doesn't save per keystroke).
   useEffect(() => {
-    if (!hydrated.current) return
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => {
-      const result = saveToLocalStorage({
-        bankItems,
-        labelledBlocks,
-        unlabelledBlocks,
-        splitConfig,
-        earnedBadges,
-        currentDatasetName,
-        savedDatasets,
-        modelBlocks,
-        trainedModels,
-        rlBlocks,
-        doorBlocks,
-        bulbBlocks,
-        sensorBlocks,
-        conditionBlocks,
-        switchBlocks,
-        logicBlocks,
-        fanBlocks,
-        alarmBlocks,
-        acBlocks,
-        phoneUnlockBlocks,
-        displayBlocks,
-        binBlocks,
-        timerBlocks,
-        textBlocks,
-        imageBlocks,
-        workspaceId,
-      })
-      if (result.ok) {
-        hasWarnedSaveFailureRef.current = false
-      } else if (!hasWarnedSaveFailureRef.current) {
-        hasWarnedSaveFailureRef.current = true
-        addToast(
-          result.quotaExceeded
-            ? "⚠️ Your project got too big to save! Try removing some pictures from your Data Bank."
-            : "⚠️ We couldn't save your work just now. Try refreshing, or check your browser's storage settings.",
-          'warn'
-        )
-      }
-    }, 500)
-    return () => { if (saveTimer.current) clearTimeout(saveTimer.current) }
-  }, [bankItems, labelledBlocks, unlabelledBlocks, splitConfig, earnedBadges, currentDatasetName, savedDatasets, modelBlocks, trainedModels, rlBlocks, doorBlocks, bulbBlocks, sensorBlocks, conditionBlocks, switchBlocks, logicBlocks, fanBlocks, alarmBlocks, acBlocks, phoneUnlockBlocks, displayBlocks, binBlocks, timerBlocks, textBlocks, imageBlocks, workspaceId, addToast])
+    if (!workspacesReady) return
+    scheduleSave({
+      bankItems,
+      labelledBlocks,
+      unlabelledBlocks,
+      splitConfig,
+      earnedBadges,
+      currentDatasetName,
+      savedDatasets,
+      modelBlocks,
+      trainedModels,
+      rlBlocks,
+      doorBlocks,
+      bulbBlocks,
+      sensorBlocks,
+      conditionBlocks,
+      switchBlocks,
+      logicBlocks,
+      fanBlocks,
+      alarmBlocks,
+      acBlocks,
+      phoneUnlockBlocks,
+      displayBlocks,
+      binBlocks,
+      timerBlocks,
+      textBlocks,
+      imageBlocks,
+      workspaceId,
+    })
+  }, [workspacesReady, bankItems, labelledBlocks, unlabelledBlocks, splitConfig, earnedBadges, currentDatasetName, savedDatasets, modelBlocks, trainedModels, rlBlocks, doorBlocks, bulbBlocks, sensorBlocks, conditionBlocks, switchBlocks, logicBlocks, fanBlocks, alarmBlocks, acBlocks, phoneUnlockBlocks, displayBlocks, binBlocks, timerBlocks, textBlocks, imageBlocks, workspaceId])
 
   // Clear selection if its block was deleted (e.g. via the node's own × button),
   // so the right panel falls back to the Getting Started view instead of going blank.

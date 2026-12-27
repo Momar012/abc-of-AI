@@ -1,9 +1,10 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useDatasetStore } from '@/store/useDatasetStore'
 import { useModelStore } from '@/store/useModelStore'
 import { useUIStore } from '@/store/useUIStore'
+import { storageUsed } from '@/lib/storage/idb'
 import DataBankUploader from './DataBankUploader'
 import DataBankGrid from './DataBankGrid'
 import SavedDatasetsList from '@/components/saved-datasets/SavedDatasetsList'
@@ -56,6 +57,27 @@ function TabButton({
   )
 }
 
+/** How much this device holds for ABITA: makes a full disk visible before a save fails. */
+function StorageMeter({ changeKey }: { changeKey: string }) {
+  const [bytes, setBytes] = useState<number | null>(null)
+  useEffect(() => {
+    // Measure a moment after changes stop, once the save has landed.
+    const t = setTimeout(() => void storageUsed().then(setBytes), 1500)
+    return () => clearTimeout(t)
+  }, [changeKey])
+  if (bytes === null) return null
+  const mb = bytes / (1024 * 1024)
+  return (
+    <div
+      className="flex-shrink-0 px-3 py-1.5 border-t border-white/10 text-[11px] text-white/40 flex items-center gap-1.5"
+      title="Your pictures, datasets, models and canvases are saved in this browser on this device."
+    >
+      <span aria-hidden>💾</span>
+      <span>Saved on this device · {mb < 0.1 ? '< 0.1' : mb.toFixed(mb < 10 ? 1 : 0)} MB</span>
+    </div>
+  )
+}
+
 export default function DataBank() {
   const bankItems = useDatasetStore((s) => s.bankItems)
   const savedDatasets = useDatasetStore((s) => s.savedDatasets)
@@ -91,6 +113,7 @@ export default function DataBank() {
           </div>
         )}
       </div>
+      <StorageMeter changeKey={`${bankItems.length}:${savedDatasets.length}:${trainedModels.length}`} />
     </aside>
   )
 }
