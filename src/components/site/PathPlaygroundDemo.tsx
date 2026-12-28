@@ -287,7 +287,7 @@ export default function PathPlaygroundDemo() {
   return (
     <div ref={ref}>
       <ProductWindow title="ABITA · Your AI Learning Playground">
-        <ScaledStage width={W} height={H} minScale={0.4} dotted={false}>
+        <ScaledStage width={W} height={H} minScale={0} dotted={false}>
           {/* ── Learning path ── */}
           <div className="absolute inset-y-0 left-0 border-r border-white/[0.07] bg-[#1d1a4a]/80 px-4 py-4" style={{ width: PANEL }}>
             <div className="flex items-baseline justify-between px-2 pb-2.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white/40">

@@ -22,12 +22,12 @@ export default function SiteFooter() {
           </Link>
           <p className="mt-3 text-[14.5px] leading-[1.6] text-white/55">Learn AI by building AI. An AI learning playground for ages 9–16.</p>
         </div>
-        <nav aria-label="Footer" className="flex flex-wrap gap-x-7 gap-y-3">
+        <nav aria-label="Footer" className="-my-2 flex flex-wrap gap-x-5 sm:gap-x-7">
           {LINKS.map((l) => (
             <Link
               key={l.href}
               href={l.href}
-              className="rounded text-[14.5px] font-semibold text-white/70 transition-colors hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-teal-300/70"
+              className="rounded py-2.5 text-[14.5px] font-semibold text-white/70 transition-colors hover:text-white outline-none focus-visible:ring-2 focus-visible:ring-teal-300/70"
             >
               {l.label}
             </Link>

@@ -43,7 +43,7 @@ export default function ContactPage() {
             >
               <span aria-hidden>✉️</span> Email us
             </a>
-            <a href={MAIL} className="mt-4 block break-all text-[15.5px] font-semibold text-white/80 underline decoration-white/25 underline-offset-4 hover:decoration-white/70">
+            <a href={MAIL} className="mt-2.5 block break-all py-1.5 text-[15.5px] font-semibold text-white/80 underline decoration-white/25 underline-offset-4 hover:decoration-white/70">
               {CONTACT_EMAIL}
             </a>
             <a

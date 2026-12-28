@@ -4,19 +4,19 @@ import { useEffect, useRef, useState } from 'react'
 
 /*
  * Building blocks for the website's product pictures: an app window, a fixed-size stage that scales to fit
- * (and is cropped evenly at the sides on narrow screens instead of shrinking to unreadable), and canvas blocks
+ * (pass minScale={0} to always show the whole picture: on phones nothing is cut off), and canvas blocks
  * styled like the real ones in the app. Drawn in HTML, so they stay sharp and never go out of date.
  */
 
 /** A rounded app window with a quiet title bar. */
 export function ProductWindow({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[28px] bg-[#16143d]/85 ring-1 ring-white/[0.1] shadow-[0_60px_140px_-40px_rgba(10,8,40,0.95),0_0_0_1px_rgba(255,255,255,0.02)]">
-      <div className="flex h-11 items-center gap-2 border-b border-white/[0.07] px-5">
-        <span className="h-3 w-3 flex-shrink-0 rounded-full bg-white/15" />
-        <span className="h-3 w-3 flex-shrink-0 rounded-full bg-white/15" />
-        <span className="h-3 w-3 flex-shrink-0 rounded-full bg-white/15" />
-        <span className="ml-3 truncate text-[13px] font-semibold text-white/45">{title}</span>
+    <div className="-mx-3 overflow-hidden rounded-[20px] bg-[#16143d]/85 sm:mx-0 sm:rounded-[28px] ring-1 ring-white/[0.1] shadow-[0_60px_140px_-40px_rgba(10,8,40,0.95),0_0_0_1px_rgba(255,255,255,0.02)]">
+      <div className="flex h-9 items-center gap-1.5 border-b border-white/[0.07] px-4 sm:h-11 sm:gap-2 sm:px-5">
+        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-white/15 sm:h-3 sm:w-3" />
+        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-white/15 sm:h-3 sm:w-3" />
+        <span className="h-2.5 w-2.5 flex-shrink-0 rounded-full bg-white/15 sm:h-3 sm:w-3" />
+        <span className="ml-2 truncate text-[12px] font-semibold text-white/45 sm:ml-3 sm:text-[13px]">{title}</span>
       </div>
       {children}
     </div>

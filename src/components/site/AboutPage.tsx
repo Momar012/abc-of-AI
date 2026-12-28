@@ -467,7 +467,7 @@ export default function AboutPage() {
           </motion.div>
           <motion.p {...reveal(0.2)} className="mt-8 text-[14.5px] text-white/55">
             Questions? Write to us at{' '}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-white/85 underline decoration-white/30 underline-offset-4 hover:decoration-white/70">
+            <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block py-2 font-semibold text-white/85 underline decoration-white/30 underline-offset-4 hover:decoration-white/70">
               {CONTACT_EMAIL}
             </a>
           </motion.p>

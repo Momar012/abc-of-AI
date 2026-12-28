@@ -296,3 +296,12 @@ body {
   color: #fff;
   transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
+
+/* Website hero: fade up on first paint, before JavaScript loads. */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-rise] { animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}

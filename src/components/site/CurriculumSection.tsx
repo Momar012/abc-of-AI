@@ -193,18 +193,20 @@ export default function CurriculumSection({ mode = 'teaser' }: { mode?: 'teaser'
               <motion.li
                 key={c.title}
                 {...reveal(0.05 + (i % 3) * 0.08)}
-                className="group flex flex-col rounded-[24px] bg-white/[0.04] p-6 ring-1 ring-white/[0.08] transition-colors duration-300 hover:bg-white/[0.06]"
+                className="group flex flex-col rounded-[22px] bg-white/[0.04] p-5 ring-1 sm:rounded-[24px] sm:p-6 ring-white/[0.08] transition-colors duration-300 hover:bg-white/[0.06]"
               >
                 <div className="flex items-center gap-3">
-                  <span className="font-heading text-[34px] font-extrabold leading-none tabular-nums tracking-[-0.03em]" style={{ color }}>
+                  <span className="font-heading text-[26px] font-extrabold leading-none tabular-nums tracking-[-0.03em] sm:text-[34px]" style={{ color }}>
                     {String(i + 1).padStart(2, '0')}
                   </span>
-                  <span className="h-px flex-1" style={{ background: `linear-gradient(to right, ${color}55, transparent)` }} aria-hidden />
-                  {c.soon && <SoonChip />}
+                  {/* phones: the title sits beside the number */}
+                  <h3 className="font-heading text-[19px] font-extrabold leading-snug tracking-[-0.01em] text-white sm:hidden">{c.title}</h3>
+                  <span className="hidden h-px flex-1 sm:block" style={{ background: `linear-gradient(to right, ${color}55, transparent)` }} aria-hidden />
+                  {c.soon && <span className="ml-auto sm:ml-0"><SoonChip /></span>}
                 </div>
-                <h3 className="mt-5 font-heading text-[20px] font-extrabold leading-snug tracking-[-0.01em] text-white">{c.title}</h3>
+                <h3 className="mt-5 hidden font-heading text-[20px] font-extrabold leading-snug tracking-[-0.01em] text-white sm:block">{c.title}</h3>
                 <p className="mt-2.5 text-[15px] leading-[1.6] text-white/60">{c.questions}</p>
-                <div className="mt-auto flex items-center gap-2 pt-5 text-[13px] font-semibold" style={{ color }}>
+                <div className="mt-auto flex items-center gap-2 pt-4 text-[13px] sm:pt-5 font-semibold" style={{ color }}>
                   <span aria-hidden>→</span>
                   {c.outcome}
                 </div>
@@ -219,7 +221,9 @@ export default function CurriculumSection({ mode = 'teaser' }: { mode?: 'teaser'
               href="/curriculum"
               className="inline-flex h-12 items-center gap-2 rounded-full bg-white/[0.08] px-6 text-[15px] font-semibold text-white ring-1 ring-white/15 outline-none transition-colors hover:bg-white/[0.12] focus-visible:ring-2 focus-visible:ring-teal-300/70"
             >
-              See the full curriculum: all {CURRICULUM.length} chapters <span aria-hidden>→</span>
+              <span className="sm:hidden">See all {CURRICULUM.length} chapters</span>
+              <span className="hidden sm:inline">See the full curriculum: all {CURRICULUM.length} chapters</span>
+              <span aria-hidden>→</span>
             </Link>
           </motion.div>
         )}

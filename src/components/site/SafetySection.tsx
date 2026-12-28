@@ -47,12 +47,18 @@ export default function SafetySection() {
         </div>
         <ul className="mt-[clamp(40px,7svh,64px)] grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {SAFETY.map((x, i) => (
-            <motion.li key={x.title} {...reveal(0.05 + i * 0.06)} className="rounded-[24px] bg-white/[0.04] p-6 ring-1 ring-white/[0.08]">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-teal-300/10 text-[22px] ring-1 ring-teal-200/20">
+            <motion.li
+              key={x.title}
+              {...reveal(0.05 + i * 0.06)}
+              className="flex gap-4 rounded-[22px] bg-white/[0.04] p-5 ring-1 ring-white/[0.08] sm:block sm:rounded-[24px] sm:p-6"
+            >
+              <div className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-xl bg-teal-300/10 text-[22px] ring-1 ring-teal-200/20">
                 <span aria-hidden>{x.icon}</span>
               </div>
-              <h3 className="mt-4 font-heading text-[19px] font-extrabold leading-snug text-white">{x.title}</h3>
-              <p className="mt-1.5 text-[15px] leading-[1.55] text-white/65">{x.body}</p>
+              <div>
+                <h3 className="font-heading text-[18px] font-extrabold leading-snug text-white sm:mt-4 sm:text-[19px]">{x.title}</h3>
+                <p className="mt-1 text-[15px] leading-[1.55] text-white/65 sm:mt-1.5">{x.body}</p>
+              </div>
             </motion.li>
           ))}
         </ul>

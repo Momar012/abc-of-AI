@@ -55,13 +55,13 @@ export default function SiteHeader() {
         scrolled || menuOpen ? 'bg-[#1b1846]/80 backdrop-blur-xl border-white/[0.08]' : 'bg-transparent border-transparent'
       }`}
     >
-      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between px-6">
+      <div className="mx-auto flex h-16 max-w-[1120px] items-center justify-between gap-2 px-4 min-[400px]:px-6">
         <Link href="/" aria-label="ABITA home" className={`flex items-center gap-2.5 rounded-lg ${FOCUS}`}>
-          <span aria-hidden className="text-[28px] leading-none">🤖</span>
-          <AbitaWordmark className="text-[26px] tracking-tight" />
+          <span aria-hidden className="text-[24px] leading-none min-[400px]:text-[28px]">🤖</span>
+          <AbitaWordmark className="text-[22px] tracking-tight min-[400px]:text-[26px]" />
         </Link>
 
-        <nav aria-label="Main" className="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Main" className="flex items-center gap-1 min-[400px]:gap-1.5 sm:gap-2">
           {/* tabs: wide screens */}
           <ul className="hidden items-center gap-1 md:flex">
             {NAV.map((n) => {
@@ -128,7 +128,8 @@ export default function SiteHeader() {
 
           <Link
             href="/dataset-builder"
-            className={`whitespace-nowrap rounded-full bg-gradient-to-r from-violet-500 to-teal-400 px-4 py-2 text-[14px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(124,58,237,0.7)] transition-[filter] hover:brightness-110 ${FOCUS}`}
+            prefetch={false}
+            className={`whitespace-nowrap rounded-full bg-gradient-to-r from-violet-500 to-teal-400 px-3 py-2 text-[13px] min-[400px]:px-4 min-[400px]:text-[14px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(124,58,237,0.7)] transition-[filter] hover:brightness-110 ${FOCUS}`}
           >
             Try ABITA free
           </Link>

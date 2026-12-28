@@ -494,7 +494,7 @@ export default function MethodDemo() {
   return (
     <div ref={ref} className="lg:grid lg:grid-cols-[250px_minmax(0,1fr)] lg:items-center lg:gap-6">
       {/* the three steps: a row on small screens, a column on the left on laptops */}
-      <div role="tablist" aria-label="Learn, build, challenge" aria-orientation="vertical" className="mx-auto mb-5 grid max-w-[1040px] gap-2 sm:grid-cols-3 lg:mb-0 lg:max-w-none lg:grid-cols-1 lg:gap-3">
+      <div role="tablist" aria-label="Learn, build, challenge" aria-orientation="vertical" className="mx-auto mb-4 grid max-w-[1040px] grid-cols-3 gap-1.5 sm:mb-5 sm:gap-2 lg:mb-0 lg:max-w-none lg:grid-cols-1 lg:gap-3">
         {STEPS.map((st, i) => {
           const on = i === idx
           return (
@@ -503,17 +503,17 @@ export default function MethodDemo() {
               role="tab"
               aria-selected={on}
               onClick={() => pick(i)}
-              className={`relative overflow-hidden rounded-2xl px-5 py-3.5 text-left lg:py-5 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-teal-300/70 ${
+              className={`relative overflow-hidden rounded-2xl px-2 py-3 text-center sm:px-5 sm:py-3.5 sm:text-left lg:py-5 outline-none transition-colors duration-300 focus-visible:ring-2 focus-visible:ring-teal-300/70 ${
                 on ? 'bg-white/[0.08] ring-1 ring-white/[0.12]' : 'hover:bg-white/[0.04]'
               }`}
             >
-              <div className="flex items-baseline gap-2">
-                <span className="text-[13px] font-bold tabular-nums text-white/35">{st.n}</span>
-                <span className={`font-heading text-[20px] font-extrabold tracking-[-0.01em] ${on ? 'text-white' : 'text-white/45'}`}>{st.title}</span>
+              <div className="flex items-baseline justify-center gap-2 sm:justify-start">
+                <span className="hidden text-[13px] font-bold tabular-nums text-white/35 sm:inline">{st.n}</span>
+                <span className={`font-heading text-[16px] font-extrabold sm:text-[20px] tracking-[-0.01em] ${on ? 'text-white' : 'text-white/45'}`}>{st.title}</span>
               </div>
-              <p className={`mt-0.5 text-[14px] ${on ? (i === 2 ? 'text-amber-100' : 'text-teal-100') : 'text-white/35'}`}>{st.help}</p>
+              <p className={`mt-0.5 hidden text-[14px] sm:block ${on ? (i === 2 ? 'text-amber-100' : 'text-teal-100') : 'text-white/35'}`}>{st.help}</p>
               {on && !reduce && (
-                <span className="absolute inset-x-5 bottom-0 h-[2px] overflow-hidden rounded-full bg-white/10">
+                <span className="absolute inset-x-3 bottom-0 h-[2px] sm:inset-x-5 overflow-hidden rounded-full bg-white/10">
                   <span className="block h-full origin-left bg-gradient-to-r from-violet-400 to-teal-300" style={{ transform: `scaleX(${Math.min(1, s / DUR[idx])})` }} />
                 </span>
               )}
@@ -523,7 +523,7 @@ export default function MethodDemo() {
       </div>
 
       <ProductWindow title="ABITA · Your AI Learning Playground">
-        <ScaledStage width={W} height={H} minScale={0.4} dotted={false}>
+        <ScaledStage width={W} height={H} minScale={0} dotted={false}>
           <motion.div
             key={idx}
             className="absolute inset-0"

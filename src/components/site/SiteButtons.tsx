@@ -8,6 +8,9 @@ export function TryAbitaButton({ label = 'Try ABITA free' }: { label?: string })
   return (
     <Link
       href="/dataset-builder"
+      // Don't download the whole app just because the button is on screen (it costs phone data); Next still
+      // prefetches it on hover, so the click stays quick.
+      prefetch={false}
       className={`group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-500 to-teal-400 px-7 text-[17px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(124,58,237,0.65)] transition-[transform,box-shadow,filter] duration-200 hover:shadow-[0_14px_40px_-6px_rgba(45,212,191,0.55)] hover:brightness-110 active:scale-[0.98] ${FOCUS}`}
     >
       {label}

@@ -6,8 +6,6 @@ import VideoLightbox from './VideoLightbox'
 import { welcomeEmbedUrl } from '@/lib/onboarding/config'
 import { TryAbitaButton } from '@/components/site/SiteButtons'
 
-const EASE = [0.22, 1, 0.36, 1] as const
-
 const STATS: Array<{ value: number | null; suffix?: string; text?: string; label: string }> = [
   { value: 60, suffix: '+', label: 'Hands-on projects' },
   { value: 30, suffix: '+', label: 'Practical challenges' },
@@ -44,14 +42,12 @@ function CountUp({ to, suffix = '' }: { to: number; suffix?: string }) {
 }
 
 export default function Hero() {
-  const reduce = useReducedMotion()
   const [videoOpen, setVideoOpen] = useState(false)
   const howRef = useRef<HTMLButtonElement>(null)
 
-  const rise = (delay: number) =>
-    reduce
-      ? {}
-      : { initial: { opacity: 0, y: 18 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.8, delay, ease: EASE } }
+  // A CSS fade-up (see .hero-rise in globals.css): it plays as soon as the page paints, without waiting for
+  // JavaScript, so the hero is never blank on a slow phone connection. Reduced motion: no animation.
+  const rise = (delay: number) => ({ 'data-rise': '', style: { animationDelay: `${delay}s` } })
 
   return (
     <section className="relative overflow-hidden">
@@ -75,19 +71,20 @@ export default function Hero() {
           {...rise(0)}
           className="inline-flex items-center rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-wide text-teal-100/90 ring-1 ring-teal-200/25 bg-teal-200/[0.06]"
         >
-          <span className="mr-2 inline-flex items-center gap-1.5 font-semibold text-teal-100">
+          <span className="mr-2 inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-teal-100">
             <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
             Early access
           </span>
           <span aria-hidden className="mr-2 text-white/25">·</span>
-          An AI learning playground for ages 9–16
+          <span className="whitespace-nowrap sm:hidden">Ages 9–16</span>
+          <span className="hidden sm:inline">An AI learning playground for ages 9–16</span>
         </motion.p>
 
         <motion.h1
-          {...rise(0.08)}
+          data-rise=""
           className="mx-auto mt-[clamp(14px,3svh,28px)] font-heading font-extrabold text-white"
           // Width-led on phones (about 48 px), height-led on short laptops/Chromebooks, never above 96 px.
-          style={{ fontSize: 'clamp(42px, min(12.5vw, 12.5svh), 96px)', lineHeight: 1.02, letterSpacing: '-0.035em' }}
+          style={{ fontSize: 'clamp(42px, min(12.5vw, 12.5svh), 96px)', lineHeight: 1.02, letterSpacing: '-0.035em', animationDelay: '0.08s' }}
         >
           Learn AI
           <br />
@@ -126,12 +123,12 @@ export default function Hero() {
         {/* Stats */}
         <motion.dl
           {...rise(0.32)}
-          className="mx-auto mt-[clamp(40px,8svh,80px)] grid max-w-[880px] grid-cols-1 divide-y divide-white/10 pb-[clamp(56px,10svh,104px)] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
+          className="mx-auto mt-[clamp(40px,8svh,80px)] grid max-w-[880px] grid-cols-3 divide-x divide-white/10 pb-[clamp(56px,10svh,104px)]"
         >
           {STATS.map((s) => (
-            <div key={s.label} className="flex flex-col items-center px-6 py-6 sm:py-2">
-              <dt className="order-2 mt-2 max-w-[14rem] text-[14px] leading-snug text-white/55">{s.label}</dt>
-              <dd className="order-1 font-heading text-[clamp(40px,5vw,56px)] font-extrabold leading-none tracking-[-0.03em] text-white">
+            <div key={s.label} className="flex flex-col items-center px-2 py-2 sm:px-6">
+              <dt className="order-2 mt-2 max-w-[14rem] text-[13px] leading-snug text-white/55 sm:text-[14px]">{s.label}</dt>
+              <dd className="order-1 font-heading text-[clamp(30px,5vw,56px)] font-extrabold leading-none tracking-[-0.03em] text-white">
                 {s.value === null ? s.text : <CountUp to={s.value} suffix={s.suffix} />}
               </dd>
             </div>
