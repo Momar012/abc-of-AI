@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   authors: [{ name: 'AImySchool' }],
   openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_GB', url: '/' },
   twitter: { card: 'summary_large_image' },
+  // Google Search Console ownership check for abita.app.
+  verification: { google: 'i_lU8UNJXtP4HXf1x7ay6cXf7onX_ENpNDHAz9Snc6o' },
   icons: {
     icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%A4%96</text></svg>',
   },
