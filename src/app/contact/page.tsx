@@ -6,7 +6,7 @@ import { CONTACT_EMAIL } from '@/lib/site/forms'
 export const metadata: Metadata = {
   title: 'Contact',
   alternates: { canonical: '/contact' },
-  description: 'Get in touch with the team behind ABITA.',
+  description: 'Talk to the team behind ABITA about hands-on AI literacy for your school, your class or your child.',
 }
 
 const GRAD = 'bg-gradient-to-r from-violet-300 via-fuchsia-200 to-teal-200 bg-clip-text text-transparent'

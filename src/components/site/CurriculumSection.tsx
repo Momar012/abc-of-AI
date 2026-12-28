@@ -52,7 +52,7 @@ export default function CurriculumSection({ mode = 'teaser' }: { mode?: 'teaser'
       <div className="mx-auto max-w-[1120px] px-6">
         <div className="mx-auto max-w-[780px] text-center">
           <motion.div {...reveal()} className="text-[13px] font-bold uppercase tracking-[0.16em] text-teal-200/80">
-            A purposefully designed learning journey
+            An AI literacy curriculum for ages 9–16
           </motion.div>
           <motion.div {...reveal(0.05)}>
           <Heading

@@ -8,10 +8,10 @@ import FinalCta from '@/components/site/FinalCta'
 import { CurriculumStructuredData } from '@/components/site/StructuredData'
 
 export const metadata: Metadata = {
-  title: 'Curriculum',
+  title: 'AI Literacy Curriculum for Kids and Schools (Ages 9–16)',
   alternates: { canonical: '/curriculum' },
   description:
-    'ABITA’s AI curriculum for ages 9–16: 11 chapters, 31 guided labs and 32 challenge labs, from rules to machine learning to using AI responsibly.',
+    'A hands-on AI curriculum for schools and parents: 11 chapters, 31 guided labs and 32 challenge labs, from rule-based AI to machine learning and using AI responsibly. No coding needed.',
 }
 
 /** abita.app/curriculum */

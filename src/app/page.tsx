@@ -11,13 +11,13 @@ import SiteFooter from '@/components/site/SiteFooter'
 import { HomeStructuredData } from '@/components/site/StructuredData'
 
 export const metadata: Metadata = {
-  title: { absolute: 'ABITA: Learn AI by Building AI' },
+  title: { absolute: 'Learn AI by Building AI: Hands-On AI Literacy for Kids | ABITA' },
   alternates: { canonical: '/' },
   description:
-    'An AI learning playground for ages 9–16. Children understand how AI works by building their own AI systems: no coding experience needed.',
+    'A free, hands-on AI literacy playground for kids aged 9–16. Children build, train and test their own AI, step by step. No coding needed.',
   openGraph: {
     title: 'ABITA: Learn AI by Building AI',
-    description: 'An AI learning playground for ages 9–16. Kids build, train and test their own AI.',
+    description: 'A free, hands-on AI literacy playground for kids aged 9–16. Children build, train and test their own AI. No coding needed.',
     type: 'website',
     url: '/',
   },
