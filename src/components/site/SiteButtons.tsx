@@ -3,15 +3,27 @@ import AbitaWordmark from '@/components/ui/AbitaWordmark'
 
 const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[#25226a]'
 
-/** The bright primary button: "Join early access". */
-export function JoinEarlyAccessButton({ label = 'Join early access' }: { label?: string }) {
+/** The bright primary button: "Try ABITA free", straight into the app (no sign-up). */
+export function TryAbitaButton({ label = 'Try ABITA free' }: { label?: string }) {
   return (
     <Link
-      href="/early-access"
+      href="/dataset-builder"
       className={`group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-500 to-teal-400 px-7 text-[17px] font-semibold text-white shadow-[0_10px_30px_-8px_rgba(124,58,237,0.65)] transition-[transform,box-shadow,filter] duration-200 hover:shadow-[0_14px_40px_-6px_rgba(45,212,191,0.55)] hover:brightness-110 active:scale-[0.98] ${FOCUS}`}
     >
       {label}
       <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-0.5">→</span>
+    </Link>
+  )
+}
+
+/** The quiet secondary button: the optional early access updates sign-up. */
+export function EarlyAccessUpdatesButton({ label = 'Get early access updates' }: { label?: string }) {
+  return (
+    <Link
+      href="/early-access"
+      className={`inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white/[0.07] px-7 text-[17px] font-semibold text-white ring-1 ring-white/15 transition-colors duration-200 hover:bg-white/[0.13] ${FOCUS}`}
+    >
+      {label}
     </Link>
   )
 }

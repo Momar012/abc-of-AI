@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { JoinEarlyAccessButton } from '@/components/site/SiteButtons'
+import { EarlyAccessUpdatesButton, TryAbitaButton } from '@/components/site/SiteButtons'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -23,7 +23,7 @@ export default function FinalCta() {
       <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/[0.16] blur-[150px]" />
       <div className="relative mx-auto max-w-[820px] px-6 text-center">
         <motion.div {...reveal()} className="inline-flex items-center gap-2 rounded-full bg-teal-200/[0.07] px-3.5 py-1.5 text-[13px] font-semibold text-teal-100/90 ring-1 ring-teal-200/25">
-          <span className="h-1.5 w-1.5 rounded-full bg-teal-300" /> Early access · Free
+          <span className="h-1.5 w-1.5 rounded-full bg-teal-300" /> Free · No sign-up needed
         </motion.div>
         <motion.h2
           {...reveal(0.05)}
@@ -34,10 +34,11 @@ export default function FinalCta() {
           Ready to build <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-teal-200 bg-clip-text text-transparent">your first AI?</span>
         </motion.h2>
         <motion.p {...reveal(0.1)} className="mx-auto mt-6 max-w-[34rem] text-[clamp(17px,1.6vw,20px)] leading-[1.6] text-white/65">
-          Join early access to get started with ABITA, hear what&apos;s new and help shape what we build next.
+          Open ABITA in your browser and start building straight away. Want to hear about new chapters first? Join early access updates.
         </motion.p>
         <motion.div {...reveal(0.15)} className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
-          <JoinEarlyAccessButton />
+          <TryAbitaButton />
+          <EarlyAccessUpdatesButton />
         </motion.div>
         <motion.p {...reveal(0.2)} className="mt-6 text-[14.5px] text-white/50">
           A school or teacher?{' '}

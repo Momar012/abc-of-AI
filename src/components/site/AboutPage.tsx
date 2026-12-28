@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { welcomeEmbedUrl } from '@/lib/onboarding/config'
-import { JoinEarlyAccessButton } from '@/components/site/SiteButtons'
+import { TryAbitaButton } from '@/components/site/SiteButtons'
 
 /*
  * abita.app/about: a short, scannable story in the site's own theme.
@@ -457,7 +457,7 @@ export default function AboutPage() {
             Learn AI by <span className={GRAD}>Building AI.</span>
           </motion.p>
           <motion.div {...reveal(0.16)} className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <JoinEarlyAccessButton />
+            <TryAbitaButton />
             <a
               href={SCHOOL_MAIL}
               className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white/[0.07] px-7 text-[17px] font-semibold text-white ring-1 ring-white/15 outline-none transition-colors duration-200 hover:bg-white/[0.13] focus-visible:ring-2 focus-visible:ring-white/80"

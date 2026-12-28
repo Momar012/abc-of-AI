@@ -118,7 +118,7 @@ export default function EarlyAccessPage() {
             ))}
           </ul>
           <motion.p {...reveal(0.4)} className="mt-9 text-[14px] leading-[1.6] text-white/45">
-            This sign-up is for adults only. Children never need an account: once you&apos;ve joined, they can start straight away.
+            This sign-up is for adults only, and it&apos;s optional: ABITA is free to try right now, with no account needed.
           </motion.p>
         </div>
 

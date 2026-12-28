@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import { motion, useInView, useReducedMotion } from 'framer-motion'
 import VideoLightbox from './VideoLightbox'
 import { welcomeEmbedUrl } from '@/lib/onboarding/config'
-import { JoinEarlyAccessButton } from '@/components/site/SiteButtons'
+import { TryAbitaButton } from '@/components/site/SiteButtons'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -108,7 +108,7 @@ export default function Hero() {
           {...rise(0.24)}
           className="mt-[clamp(20px,4.5svh,40px)] flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
         >
-          <JoinEarlyAccessButton />
+          <TryAbitaButton />
           <button
             ref={howRef}
             onClick={() => setVideoOpen(true)}

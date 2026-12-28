@@ -16,7 +16,7 @@ const FOCUS = 'outline-none focus-visible:ring-2 focus-visible:ring-teal-300/70'
 
 /**
  * The website's slim top bar: it floats over the page (clear over the hero, frosted once content scrolls under it).
- * Wide screens show the tabs in a row; phones get a ☰ menu. "Join early access" is always visible.
+ * Wide screens show the tabs in a row; phones get a ☰ menu. "Try ABITA free" is always visible.
  */
 export default function SiteHeader() {
   const pathname = usePathname()
@@ -127,11 +127,10 @@ export default function SiteHeader() {
           </div>
 
           <Link
-            href="/early-access"
-            aria-current={isCurrent('/early-access') ? 'page' : undefined}
+            href="/dataset-builder"
             className={`whitespace-nowrap rounded-full bg-gradient-to-r from-violet-500 to-teal-400 px-4 py-2 text-[14px] font-semibold text-white shadow-[0_6px_18px_-6px_rgba(124,58,237,0.7)] transition-[filter] hover:brightness-110 ${FOCUS}`}
           >
-            Join early access
+            Try ABITA free
           </Link>
         </nav>
       </div>
