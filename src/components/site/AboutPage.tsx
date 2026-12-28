@@ -152,6 +152,26 @@ const BELIEFS = [
 
 const SKILLS = ['Critical thinking', 'Logical reasoning', 'Creativity', 'Problem-solving', 'Independent learning']
 
+/** A key line of the founders' note, set apart so a skimming reader still catches it. */
+function Callout({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="!my-[1.4em] border-l-[3px] border-[#7c6fd6] pl-5 font-heading text-[1.12em] font-extrabold leading-[1.5] text-[#2b2754]">
+      {children}
+    </p>
+  )
+}
+
+/** A quiet pause between the parts of the founders' note. */
+function Break() {
+  return (
+    <div aria-hidden className="!my-[1.8em] flex justify-center gap-2">
+      <span className="h-1.5 w-1.5 rounded-full bg-violet-300" />
+      <span className="h-1.5 w-1.5 rounded-full bg-fuchsia-300" />
+      <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
+    </div>
+  )
+}
+
 export default function AboutPage() {
   const reveal = useReveal()
 
@@ -207,11 +227,12 @@ export default function AboutPage() {
             <div aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r from-violet-500 via-fuchsia-400 to-teal-400" />
             <span className="text-[12.5px] font-bold uppercase tracking-[0.16em] text-[#7c6fd6]">A note from our founders</span>
 
-            <div className="mt-7 space-y-[1.1em] text-[clamp(17px,1.7vw,19px)] leading-[1.75] text-[#3d3866]">
+            {/* Short paragraphs, a comfortable line length, and a quiet break between each part of the story. */}
+            <div className="mx-auto mt-7 max-w-[36rem] text-[clamp(17px,1.7vw,19px)] leading-[1.8] text-[#3d3866] [&_p+p]:mt-[1em]">
               <p className="font-heading text-[clamp(19px,2vw,22px)] font-bold italic text-[#2b2754]">Dear parents and teachers,</p>
               <p>
-                When we began working with schools in Pakistan in collaboration with the local government, we were curious to see how much children
-                already knew about AI.
+                When we first began working with schools in Attock, Pakistan, in collaboration with the local government, we wanted to understand
+                how much children already knew about artificial intelligence.
               </p>
               <p>
                 To our surprise, AI had already become a part of their everyday lives. They were using it to complete homework, find answers and
@@ -222,64 +243,82 @@ export default function AboutPage() {
                 remarkably comfortable using AI had very little understanding of how it arrived at its answers, why it made mistakes or whether its
                 responses could always be trusted.
               </p>
-              <p className="font-semibold text-[#2b2754]">
+
+              <Callout>
                 Most of them were learning to use AI. Very few were learning to{' '}
                 <mark className="rounded bg-teal-200/70 px-1 text-[#2b2754]">understand it</mark>.
-              </p>
+              </Callout>
+
               <p>
-                And as AI becomes more influential in children&apos;s lives, we believe that understanding it is fundamental to using it responsibly
-                and thinking critically about its answers.
+                As AI becomes more influential in children&apos;s lives, we believe that understanding it is fundamental to using it responsibly and
+                thinking critically about its answers.
               </p>
               <p>So we set out to help children understand how AI actually works.</p>
+
+              <Break />
+
               <p>
                 Our initial approach was simple. We introduced fundamental AI concepts through videos, classroom discussions and interactive
                 simulations.
               </p>
-              <p>But our first attempt didn&apos;t work.</p>
-              <p>
-                The feedback from teachers was clear: children wanted to learn AI, but they found the learning experience boring.
-              </p>
+              <p className="font-bold text-[#2b2754]">But our first attempt didn&apos;t work.</p>
+              <p>The feedback from teachers was clear: children wanted to learn AI, but they found the learning experience boring.</p>
               <p>
                 And it made sense. We were trying to teach abstract concepts through an experience that was largely about consuming information.
-                Children wanted to explore, experiment and build things themselves.
               </p>
+              <aside className="my-[1.4em] rounded-2xl bg-[#efeafb] px-5 py-4 text-[0.95em] leading-[1.75] text-[#3d3866] sm:px-6 sm:py-5">
+                Take labelled data, for example. A child can learn what it means by watching a video. But the concept takes on an entirely
+                different meaning when that child collects images of cats and dogs, labels them, trains an AI model and discovers how those examples
+                influence what the machine learns.
+              </aside>
+              <p className="font-semibold text-[#2b2754]">Children needed to experience these concepts, not just learn about them.</p>
+
+              <Break />
+
               <p>
                 So we began looking for alternatives. We discovered some wonderful tools that allowed children to experiment with AI, but we
                 struggled to find a structured learning path that connected these experiences and helped children progressively understand how AI
                 works.
               </p>
-              <p>That led us to a simple question:</p>
-              <p className="py-1 font-heading text-[clamp(22px,2.6vw,28px)] font-extrabold leading-[1.25] tracking-[-0.02em] text-[#2b2754]">
+              <p>
+                At the same time, building AI through conventional programming often required children to navigate programming languages, syntax
+                and complex technical tools before they could meaningfully explore the concepts themselves.
+              </p>
+              <p>We wondered whether there could be a better way.</p>
+              <p className="!mt-[1.2em] py-1 text-center font-heading text-[clamp(23px,2.8vw,30px)] font-extrabold leading-[1.25] tracking-[-0.02em] text-[#2b2754]">
                 What if children could learn AI by{' '}
-                <mark className="rounded bg-violet-200/80 px-1 text-[#2b2754]">building AI?</mark>
+                <mark className="whitespace-nowrap rounded bg-violet-200/80 px-1 text-[#2b2754]">building AI?</mark>
               </p>
-              <p>
-                We looked at how AI is actually built in the real world. Collecting data, training models, testing predictions, discovering mistakes
-                and improving models.
+              <p className="!mt-[1.2em]">
+                We looked at how AI systems are actually built in the real world: collecting data, training models, testing predictions,
+                discovering mistakes and improving models.
               </p>
-              <p>We wanted children to experience these very same processes without first having to learn complex programming.</p>
+              <p>We wanted children to experience these very same processes without first having to master complex programming.</p>
               <p>So we began building a visual AI playground with a structured learning path built in.</p>
-              <p>And we took it back to the classrooms.</p>
+              <p className="font-semibold text-[#2b2754]">And we took it back to the classrooms.</p>
+
+              <Break />
+
+              <p>This time, the experience was remarkably different.</p>
               <p>
-                This time, the experience was remarkably different. Parents waited outside because their children didn&apos;t want to stop. Children
-                spent hours solving problems, returned with feedback and helped us shape the platform along the way.
+                Parents waited outside because their children didn&apos;t want to stop. Children spent hours solving problems, returned with feedback
+                and helped us shape the platform along the way.
               </p>
               <p>
-                They were experiencing the very concepts they had previously found boring. And they were building AI applications of their own.
+                They were experiencing the very concepts they had previously found boring. They were experimenting, making discoveries and building
+                AI applications of their own.
               </p>
-              <p>That&apos;s how ABITA came to life.</p>
+              <p className="font-heading text-[1.15em] font-extrabold text-[#2b2754]">That&apos;s how ABITA came to life.</p>
               <p>
                 We believe that when children build AI themselves, they begin to see it differently. They discover how it learns, why it makes
                 mistakes and why its answers shouldn&apos;t always be taken at face value.
               </p>
-              <p>And that is ultimately why we built ABITA.</p>
-              <p className="font-semibold text-[#2b2754]">
-                Not just to help children build AI, but to help them develop a deeper understanding of the technology that is increasingly shaping
-                their lives.
-              </p>
+              <p>Ultimately, we didn&apos;t build ABITA simply to teach children how to build AI.</p>
+
+              <Callout>We built it to help them understand the technology that is increasingly shaping their lives.</Callout>
             </div>
 
-            <div className="mt-9 border-t border-[#2b2754]/10 pt-7">
+            <div className="mx-auto mt-9 max-w-[36rem] border-t border-[#2b2754]/10 pt-7">
               <p className="font-heading text-[17px] italic text-[#5b5590]">With gratitude,</p>
               <div className="mt-4 flex flex-wrap items-center gap-x-10 gap-y-5">
                 {TEAM.map((p) => (
