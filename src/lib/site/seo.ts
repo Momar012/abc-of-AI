@@ -9,6 +9,7 @@ export const SITE_DESCRIPTION =
 export const PUBLIC_PAGES: Array<{ path: string; priority: number; changeFrequency: 'weekly' | 'monthly' | 'yearly' }> = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/curriculum', priority: 0.9, changeFrequency: 'monthly' },
+  { path: '/ai-literacy', priority: 0.8, changeFrequency: 'monthly' },
   { path: '/about', priority: 0.7, changeFrequency: 'monthly' },
   { path: '/contact', priority: 0.4, changeFrequency: 'yearly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'yearly' },

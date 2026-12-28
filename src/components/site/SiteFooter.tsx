@@ -5,6 +5,7 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/curriculum', label: 'Curriculum' },
+  { href: '/ai-literacy', label: 'What is AI literacy?' },
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
 ]
