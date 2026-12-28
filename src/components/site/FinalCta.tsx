@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useReducedMotion } from 'framer-motion'
-import { EarlyAccessUpdatesButton, TryAbitaButton } from '@/components/site/SiteButtons'
+import { TryAbitaButton } from '@/components/site/SiteButtons'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 
@@ -34,18 +34,11 @@ export default function FinalCta() {
           Ready to build <span className="bg-gradient-to-r from-violet-300 via-fuchsia-200 to-teal-200 bg-clip-text text-transparent">your first AI?</span>
         </motion.h2>
         <motion.p {...reveal(0.1)} className="mx-auto mt-6 max-w-[34rem] text-[clamp(17px,1.6vw,20px)] leading-[1.6] text-white/65">
-          Open ABITA in your browser and start building straight away. Want to hear about new chapters first? Join early access updates.
+          Open ABITA in your browser and start building straight away.
         </motion.p>
         <motion.div {...reveal(0.15)} className="mt-10 flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:items-center">
           <TryAbitaButton />
-          <EarlyAccessUpdatesButton />
         </motion.div>
-        <motion.p {...reveal(0.2)} className="mt-6 text-[14.5px] text-white/50">
-          A school or teacher?{' '}
-          <a href="/early-access?role=school-leader" className="font-semibold text-white/80 underline decoration-white/30 underline-offset-4 hover:decoration-white/70">
-            Join as a pilot school
-          </a>
-        </motion.p>
       </div>
     </section>
   )
