@@ -1,45 +1,40 @@
-'use client'
+import type { Metadata } from 'next'
+import SiteHeader from '@/components/site/SiteHeader'
+import Hero from '@/components/site/Hero'
+import LearningPathSection from '@/components/site/LearningPathSection'
+import MethodSection from '@/components/site/MethodSection'
+import CurriculumSection from '@/components/site/CurriculumSection'
+import ProjectsSection from '@/components/site/ProjectsSection'
+import SafetySection from '@/components/site/SafetySection'
+import FinalCta from '@/components/site/FinalCta'
+import SiteFooter from '@/components/site/SiteFooter'
 
-import Link from 'next/link'
-import { motion } from 'framer-motion'
-import AbitaWordmark from '@/components/ui/AbitaWordmark'
+export const metadata: Metadata = {
+  title: 'ABITA: Learn AI by Building AI',
+  description:
+    'An AI learning playground for ages 9–16. Children understand how AI works by building their own AI systems: no coding experience needed.',
+  openGraph: {
+    title: 'ABITA: Learn AI by Building AI',
+    description: 'An AI learning playground for ages 9–16. Kids build, train and test their own AI.',
+    type: 'website',
+  },
+}
 
+/** abita.app: the website. The app itself lives at /dataset-builder. */
 export default function Home() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-      <div className="max-w-xl">
-        <motion.div
-          animate={{ y: [0, -8, 0] }}
-          transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-          className="text-7xl mb-6"
-        >
-          🤖
-        </motion.div>
-
-        <h1 className="mb-4">
-          <AbitaWordmark className="text-5xl" />
-        </h1>
-
-        <p className="text-xl text-white/80 mb-3 font-heading font-semibold">
-        AI Sandbox for Kids
-        </p>
-
-        <p className="text-white/60 mb-10 leading-relaxed">
-        Create datasets, train AI models, build interactive apps, and learn how machines think and learn.
-        </p>
-
-        <Link href="/dataset-builder">
-          <motion.button
-            whileHover={{ scale: 1.05, boxShadow: '0 0 28px rgba(124, 58, 237, 0.6)' }}
-            whileTap={{ scale: 0.97 }}
-            className="px-10 py-4 rounded-2xl bg-gradient-to-r from-violet-500 to-teal-400 text-white font-heading font-bold text-lg shadow-lg"
-          >
-            🚀 Start Building
-          </motion.button>
-        </Link>
-
-        <p className="mt-6 text-white/40 text-sm">No sign-up needed · Works in your browser</p>
-      </div>
-    </main>
+    <>
+      <SiteHeader />
+      <main>
+        <Hero />
+        <LearningPathSection />
+        <MethodSection />
+        <CurriculumSection mode="teaser" />
+        <ProjectsSection />
+        <SafetySection />
+        <FinalCta />
+      </main>
+      <SiteFooter />
+    </>
   )
 }

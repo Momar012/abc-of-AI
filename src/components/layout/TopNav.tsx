@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import AbitaWordmark from '@/components/ui/AbitaWordmark'
+import FeedbackButton from '@/components/feedback/FeedbackButton'
 import { useTourStore } from '@/store/useTourStore'
 import { useMissionStore } from '@/store/useMissionStore'
 import { useOnboardingStore, replayTour } from '@/store/useOnboardingStore'
@@ -59,6 +60,7 @@ export default function TopNav() {
 
       {showHeader && (
         <div className="ml-auto flex items-center gap-2">
+          <FeedbackButton />
           <div ref={helpRef} className="relative">
             <button
               onClick={() => { setGlow(false); setHelpOpen((o) => !o) }}
