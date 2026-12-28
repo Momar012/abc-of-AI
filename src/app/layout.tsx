@@ -17,6 +17,8 @@ export const metadata: Metadata = {
   },
 }
 
+const FONTS_CSS = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap'
+
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
@@ -32,10 +34,19 @@ export default function RootLayout({
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Nunito:wght@600;700;800&display=swap"
-          rel="stylesheet"
+        {/* Fonts load without holding up the first paint: the stylesheet starts as media="print" (not render-blocking)
+            and switches to all screens once it has loaded. Text shows in the system font for a moment on slow networks. */}
+        <link rel="preload" as="style" href={FONTS_CSS} />
+        <link id="abita-fonts" rel="stylesheet" href={FONTS_CSS} media="print" suppressHydrationWarning />
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(){var l=document.getElementById('abita-fonts');if(!l)return;var on=function(){l.media='all'};if(l.sheet)on();else l.addEventListener('load',on)})()",
+          }}
         />
+        <noscript>
+          <link rel="stylesheet" href={FONTS_CSS} />
+        </noscript>
       </head>
       <body className="font-body antialiased" suppressHydrationWarning>
         {children}

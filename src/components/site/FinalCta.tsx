@@ -20,7 +20,7 @@ export default function FinalCta() {
 
   return (
     <section aria-labelledby="start-title" className="relative overflow-hidden py-[clamp(72px,14svh,140px)]">
-      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/[0.16] blur-[150px]" />
+      <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[480px] w-[860px] -translate-x-1/2 -translate-y-1/2 rounded-full scale-125 [background:radial-gradient(closest-side,rgba(139,92,246,0.16),transparent)]" />
       <div className="relative mx-auto max-w-[820px] px-6 text-center">
         <motion.div {...reveal()} className="inline-flex items-center gap-2 rounded-full bg-teal-200/[0.07] px-3.5 py-1.5 text-[13px] font-semibold text-teal-100/90 ring-1 ring-teal-200/25">
           <span className="h-1.5 w-1.5 rounded-full bg-teal-300" /> Free · No sign-up needed

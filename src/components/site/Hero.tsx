@@ -53,8 +53,8 @@ export default function Hero() {
     <section className="relative overflow-hidden">
       {/* Atmosphere: two soft glows and a faint canvas grid that fades out */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute -left-40 -top-56 h-[640px] w-[640px] rounded-full bg-violet-500/25 blur-[140px]" />
-        <div className="absolute left-1/2 top-[52%] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-teal-400/[0.13] blur-[160px]" />
+        <div className="absolute -left-40 -top-56 h-[640px] w-[640px] rounded-full scale-125 [background:radial-gradient(closest-side,rgba(139,92,246,0.25),transparent)]" />
+        <div className="absolute left-1/2 top-[52%] h-[560px] w-[900px] -translate-x-1/2 rounded-full scale-125 [background:radial-gradient(closest-side,rgba(45,212,191,0.13),transparent)]" />
         <div
           className="absolute inset-0 opacity-60"
           style={{

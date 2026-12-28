@@ -1,4 +1,5 @@
-@import url('/reactflow-style.css');
+/* Bundled into the main stylesheet (a URL @import would be a second, serial request before first paint). */
+@import './reactflow-style.css';
 
 @tailwind base;
 @tailwind components;
@@ -9,8 +10,7 @@
 }
 
 body {
-  background: var(--bg-gradient);
-  background-attachment: fixed;
+  background: #1e1b4b;
   min-height: 100vh;
   color: white;
   font-family: 'Inter', sans-serif;
@@ -304,4 +304,21 @@ body {
 }
 @media (prefers-reduced-motion: no-preference) {
   [data-rise] { animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
+
+/* The page gradient sits on its own fixed layer: same look as background-attachment: fixed, but the phone's
+   graphics chip moves it for free instead of repainting the whole page on every scroll (slow on iPhone). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--bg-gradient);
+  pointer-events: none;
+}
+
+/* Website phone menu: slides down a little as it opens. */
+@keyframes menu-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
 }

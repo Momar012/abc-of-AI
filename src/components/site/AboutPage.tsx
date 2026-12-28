@@ -179,8 +179,8 @@ export default function AboutPage() {
       {/* ── Hero ── */}
       <section className="relative overflow-hidden">
         <div aria-hidden className="pointer-events-none absolute inset-0">
-          <div className="absolute -left-40 -top-56 h-[640px] w-[640px] rounded-full bg-violet-500/25 blur-[140px]" />
-          <div className="absolute right-[-200px] top-[30%] h-[520px] w-[720px] rounded-full bg-teal-400/[0.12] blur-[160px]" />
+          <div className="absolute -left-40 -top-56 h-[640px] w-[640px] rounded-full scale-125 [background:radial-gradient(closest-side,rgba(139,92,246,0.25),transparent)]" />
+          <div className="absolute right-[-200px] top-[30%] h-[520px] w-[720px] rounded-full scale-125 [background:radial-gradient(closest-side,rgba(45,212,191,0.12),transparent)]" />
         </div>
         <div className="relative mx-auto max-w-[960px] px-6 pb-[clamp(48px,9svh,96px)] pt-[calc(64px+clamp(40px,10svh,104px))] text-center">
           <motion.div {...reveal()}>
@@ -472,7 +472,7 @@ export default function AboutPage() {
 
       {/* ── Vision ── */}
       <section aria-labelledby="vision-title" className="relative overflow-hidden py-[clamp(72px,14svh,140px)]">
-        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-500/[0.14] blur-[160px]" />
+        <div aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 h-[520px] w-[900px] -translate-x-1/2 -translate-y-1/2 rounded-full scale-125 [background:radial-gradient(closest-side,rgba(139,92,246,0.14),transparent)]" />
         <div className="relative mx-auto max-w-[860px] px-6 text-center">
           <motion.div {...reveal()}>
             <Eyebrow>Our vision</Eyebrow>

@@ -97,7 +97,7 @@ export function CanvasNode({
 }) {
   return (
     <div
-      className={`absolute rounded-2xl bg-[#262262]/80 ring-1 backdrop-blur transition-[box-shadow] duration-500 ${
+      className={`absolute rounded-2xl bg-[#262262]/95 ring-1 transition-[box-shadow] duration-500 ${
         glow
           ? 'ring-amber-200/40 shadow-[0_0_60px_-8px_rgba(252,211,77,0.55)]'
           : active
