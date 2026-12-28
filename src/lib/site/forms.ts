@@ -1,15 +1,15 @@
 /**
- * Where the website's forms go (early access sign-ups and in-app feedback).
+ * Where ABITA's forms go (today: the in-app feedback).
  *
  * Every submission is POSTed as JSON to ABITA_FORMS_WEBHOOK_URL: a Google Apps Script web app that adds a row to a
- * Google Sheet the team owns, emails the team, and (for early access) sends the welcome email.
+ * Google Sheet the team owns and emails the team.
  * Set-up steps and the script: docs/forms-setup.md.
  *
  * Without the variable: in development the submission is printed to the server console and accepted, so the forms
  * can be tried locally; in production the form says it couldn't send and offers the contact email instead.
  */
 
-export type FormKind = 'early-access' | 'feedback'
+export type FormKind = 'feedback'
 
 export type SendResult = { ok: true } | { ok: false; status: number; error: string }
 

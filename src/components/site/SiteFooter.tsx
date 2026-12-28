@@ -5,7 +5,6 @@ const LINKS = [
   { href: '/', label: 'Home' },
   { href: '/about', label: 'About' },
   { href: '/curriculum', label: 'Curriculum' },
-  { href: '/early-access', label: 'Early access' },
   { href: '/contact', label: 'Contact' },
   { href: '/privacy', label: 'Privacy' },
 ]

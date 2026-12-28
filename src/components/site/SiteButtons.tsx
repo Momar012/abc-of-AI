@@ -19,18 +19,6 @@ export function TryAbitaButton({ label = 'Try ABITA free' }: { label?: string })
   )
 }
 
-/** The quiet secondary button: the optional early access updates sign-up. */
-export function EarlyAccessUpdatesButton({ label = 'Get early access updates' }: { label?: string }) {
-  return (
-    <Link
-      href="/early-access"
-      className={`inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white/[0.07] px-7 text-[17px] font-semibold text-white ring-1 ring-white/15 transition-colors duration-200 hover:bg-white/[0.13] ${FOCUS}`}
-    >
-      {label}
-    </Link>
-  )
-}
-
 /** "Explore 🤖 ABITA": deep fill inside a violet→teal border, so the colourful wordmark reads clearly. */
 export function ExploreAbitaButton() {
   return (

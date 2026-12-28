@@ -73,7 +73,7 @@ export default function Hero() {
         >
           <span className="mr-2 inline-flex items-center gap-1.5 whitespace-nowrap font-semibold text-teal-100">
             <span className="h-1.5 w-1.5 rounded-full bg-teal-300" />
-            Early access
+            Free
           </span>
           <span aria-hidden className="mr-2 text-white/25">·</span>
           <span className="whitespace-nowrap sm:hidden">Ages 9–16</span>

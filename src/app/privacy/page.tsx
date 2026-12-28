@@ -47,18 +47,6 @@ export default function PrivacyPage() {
           <p>There are no adverts in ABITA, and no generative AI chatbots: nothing inside ABITA chats with children.</p>
         </Section>
 
-        <Section title="Early access sign-ups">
-          <p>
-            The early access form is for adults (18 or over). If you join, we collect your name, email address, whether you&apos;re a parent,
-            teacher or school leader, your country, and optionally your children&apos;s age range or your school&apos;s name.
-          </p>
-          <p>
-            We use this to run early access: to send you a welcome email and a guide to get started, to reply to you, and to understand who ABITA
-            is helping. If you tick the box, we&apos;ll also send occasional updates and new challenges, and you can unsubscribe at any time.
-          </p>
-          <p>We never sell your details or share them for advertising.</p>
-        </Section>
-
         <Section title="Feedback">
           <p>
             The feedback button inside ABITA sends us your message, whether you&apos;re a student, teacher or parent, and which part of ABITA you
@@ -68,8 +56,8 @@ export default function PrivacyPage() {
 
         <Section title="Where it’s stored">
           <p>
-            Sign-ups and feedback are stored in a private spreadsheet used only by the ABITA team, kept in Google Sheets. Welcome emails are
-            sent from our team&apos;s email account.
+            Feedback is stored in a private spreadsheet used only by the ABITA team, kept in Google Sheets. We never sell it or share it for
+            advertising.
           </p>
         </Section>
 
@@ -88,7 +76,7 @@ export default function PrivacyPage() {
 
         <Section title="Your choices">
           <p>
-            You can ask us to see, correct or delete anything you&apos;ve sent us, or to stop emails, at any time. Just write to{' '}
+            You can ask us to see, correct or delete anything you&apos;ve sent us at any time. Just write to{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="font-semibold text-white underline decoration-white/30 underline-offset-4">
               {CONTACT_EMAIL}
             </a>

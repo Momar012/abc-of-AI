@@ -18,7 +18,6 @@ const BODY = 'text-[clamp(17px,1.6vw,19px)] leading-[1.65] text-white/65'
 const SECTION = 'py-[clamp(56px,10svh,104px)]'
 
 const CONTACT_EMAIL = 'omar.afzal@planetbeyond.co.uk'
-const SCHOOL_MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Bringing ABITA to our school')}`
 
 const VIDEOS = [
   { id: '33N2n9e3JgI', title: 'Students in their own words', note: 'Student reviews from our AI Literacy Program' },
@@ -497,12 +496,6 @@ export default function AboutPage() {
           </motion.p>
           <motion.div {...reveal(0.16)} className="mt-7 flex flex-wrap items-center justify-center gap-3">
             <TryAbitaButton />
-            <a
-              href={SCHOOL_MAIL}
-              className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-white/[0.07] px-7 text-[17px] font-semibold text-white ring-1 ring-white/15 outline-none transition-colors duration-200 hover:bg-white/[0.13] focus-visible:ring-2 focus-visible:ring-white/80"
-            >
-              <span aria-hidden>🏫</span> Bring ABITA to your school
-            </a>
           </motion.div>
           <motion.p {...reveal(0.2)} className="mt-8 text-[14.5px] text-white/55">
             Questions? Write to us at{' '}
