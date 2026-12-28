@@ -4,7 +4,8 @@ import SiteFooter from '@/components/site/SiteFooter'
 import { CONTACT_EMAIL } from '@/lib/site/forms'
 
 export const metadata: Metadata = {
-  title: 'Privacy | ABITA',
+  title: 'Privacy',
+  alternates: { canonical: '/privacy' },
   description: 'What ABITA collects, and what it doesn’t.',
 }
 

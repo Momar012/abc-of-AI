@@ -8,15 +8,18 @@ import ProjectsSection from '@/components/site/ProjectsSection'
 import SafetySection from '@/components/site/SafetySection'
 import FinalCta from '@/components/site/FinalCta'
 import SiteFooter from '@/components/site/SiteFooter'
+import { HomeStructuredData } from '@/components/site/StructuredData'
 
 export const metadata: Metadata = {
-  title: 'ABITA: Learn AI by Building AI',
+  title: { absolute: 'ABITA: Learn AI by Building AI' },
+  alternates: { canonical: '/' },
   description:
     'An AI learning playground for ages 9–16. Children understand how AI works by building their own AI systems: no coding experience needed.',
   openGraph: {
     title: 'ABITA: Learn AI by Building AI',
     description: 'An AI learning playground for ages 9–16. Kids build, train and test their own AI.',
     type: 'website',
+    url: '/',
   },
 }
 
@@ -24,6 +27,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <HomeStructuredData />
       <SiteHeader />
       <main>
         <Hero />

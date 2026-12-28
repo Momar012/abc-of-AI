@@ -4,7 +4,8 @@ import SiteFooter from '@/components/site/SiteFooter'
 import { CONTACT_EMAIL } from '@/lib/site/forms'
 
 export const metadata: Metadata = {
-  title: 'Contact | ABITA',
+  title: 'Contact',
+  alternates: { canonical: '/contact' },
   description: 'Get in touch with the team behind ABITA.',
 }
 

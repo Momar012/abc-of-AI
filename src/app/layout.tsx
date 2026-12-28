@@ -1,9 +1,15 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site/seo'
 
 export const metadata: Metadata = {
-  title: 'ABITA - abc of AI',
-  description: 'Learn how AI learns! Build your own dataset and teach the AI.',
+  metadataBase: new URL(SITE_URL),
+  title: { default: 'ABITA: Learn AI by Building AI', template: '%s | ABITA' },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  authors: [{ name: 'AImySchool' }],
+  openGraph: { type: 'website', siteName: SITE_NAME, locale: 'en_GB', url: '/' },
+  twitter: { card: 'summary_large_image' },
   icons: {
     icon: 'data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>%F0%9F%A4%96</text></svg>',
   },
