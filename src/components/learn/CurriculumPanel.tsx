@@ -382,7 +382,7 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
         </div>
 
         {/* One slim bar: where you are, and the way out */}
-        <header className="flex-shrink-0 h-14 px-3 sm:px-5 flex items-center gap-2 border-b border-white/[0.06]">
+        <header className="flex-shrink-0 h-14 px-2 sm:px-5 flex items-center gap-1 sm:gap-2 border-b border-white/[0.06]">
           <button
             onClick={() => setList((l) => (l === 'chapters' ? null : 'chapters'))}
             aria-expanded={list === 'chapters'}
@@ -396,33 +396,34 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
             onClick={() => setList((l) => (l === 'cards' ? null : 'cards'))}
             aria-expanded={list === 'cards'}
             title="See all the cards in this chapter"
-            className="flex-shrink-0 min-h-[40px] px-3 rounded-full text-[13px] font-heading font-bold text-white/45 hover:text-white/80 hover:bg-white/[0.07] transition-colors"
+            className="flex-shrink-0 min-h-[40px] px-2 sm:px-3 rounded-full text-[13px] font-heading font-bold text-white/45 hover:text-white/80 hover:bg-white/[0.07] transition-colors"
           >
-            Card {currentStepIndex + 1} of {totalSteps}
+            <span className="hidden sm:inline">Card </span>{currentStepIndex + 1} of {totalSteps}
           </button>
           {readAloud.supported && (
             <button
               onClick={readAloud.reading ? readAloud.stop : readAloud.start}
               aria-pressed={readAloud.reading}
+              aria-label={readAloud.reading ? 'Stop reading' : 'Read to me'}
               title={readAloud.reading ? 'Stop reading' : 'Read this card out loud'}
-              className={`ml-auto flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold transition-colors ${
+              className={`ml-auto flex-shrink-0 min-h-[40px] px-3 sm:px-4 rounded-full text-[13px] font-heading font-bold transition-colors ${
                 readAloud.reading
                   ? 'text-teal-950 bg-teal-300 hover:bg-teal-200'
                   : 'text-teal-100 bg-teal-400/15 hover:bg-teal-400/25'
               }`}
             >
-              {readAloud.reading ? '⏹ Stop' : '🔊 Read to me'}
+              {readAloud.reading ? '⏹' : '🔊'}<span className="hidden sm:inline">{readAloud.reading ? ' Stop' : ' Read to me'}</span>
             </button>
           )}
           <button
             onClick={cycleReaderSize}
             title={`Text size: ${READER_SIZE_NAME[readerSize]} (tap to change)`}
             aria-label={`Text size: ${READER_SIZE_NAME[readerSize]}`}
-            className={`${readAloud.supported ? '' : 'ml-auto '}flex-shrink-0 min-h-[40px] min-w-[52px] px-3 rounded-full flex items-end justify-center gap-0.5 font-heading font-extrabold text-white/70 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors`}
+            className={`${readAloud.supported ? '' : 'ml-auto '}flex-shrink-0 min-h-[40px] min-w-[40px] sm:min-w-[52px] px-2 sm:px-3 rounded-full flex items-end justify-center gap-0.5 font-heading font-extrabold text-white/70 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors`}
           >
             <span className="text-[12px] leading-[1.6]">A</span>
             <span className="text-[17px] leading-[1.35]">a</span>
-            <span className="ml-1 mb-[0.55em] flex gap-[3px]">
+            <span className="ml-1 mb-[0.55em] hidden sm:flex gap-[3px]">
               {[0, 1, 2].map((i) => (
                 <span key={i} className={`w-[4px] h-[4px] rounded-full ${i <= readerSize ? 'bg-teal-300' : 'bg-white/20'}`} />
               ))}
@@ -431,7 +432,7 @@ export default function CurriculumPanel({ big = false }: { big?: boolean }) {
           <button
             onClick={() => setLessonBig(false)}
             title={buildsHere ? 'Go to the canvas' : 'Make the lesson small'}
-            className="flex-shrink-0 min-h-[40px] px-4 rounded-full text-[13px] font-heading font-bold text-white/60 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors"
+            className="flex-shrink-0 min-h-[40px] px-3 sm:px-4 rounded-full text-[13px] font-heading font-bold text-white/60 bg-white/[0.06] hover:bg-white/[0.12] hover:text-white transition-colors"
           >
             {buildsHere ? 'Go to canvas' : 'Make small'}
           </button>

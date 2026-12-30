@@ -10,6 +10,7 @@ import AbitaWordmark from '@/components/ui/AbitaWordmark'
 import WelcomeVideo from '@/components/onboarding/WelcomeVideo'
 import JourneySteps from '@/components/onboarding/JourneySteps'
 import { WHY_VIDEO_URL } from '@/lib/onboarding/config'
+import { isBookVisit } from '@/lib/curriculum/bookLink'
 
 /**
  * First visit, two screens: (1) the welcome video, then (2) a short "why the tour and missions matter"
@@ -28,7 +29,7 @@ export default function WelcomeCard() {
   const [mounted, setMounted] = useState(false)
   useEffect(() => setMounted(true), [])
 
-  const show = mounted && status === 'unseen'
+  const show = mounted && status === 'unseen' && !isBookVisit()
 
   // Size the video to the space left on screen, so the buttons below it are never pushed off
   // short laptop/Chromebook screens. (Everything else in the card is measured; the video gets the rest.)

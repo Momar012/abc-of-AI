@@ -10,6 +10,10 @@ const nextConfig = {
     domains: [],
     unoptimized: true,
   },
+  // The QR codes printed in the book point here (see src/lib/curriculum/bookLink.ts). Never remove this.
+  async redirects() {
+    return [{ source: '/ch/:n(\\d+)', destination: '/dataset-builder?chapter=:n', permanent: false }]
+  },
   webpack: (config) => {
     const cjsAliases = {
       'motion-dom': 'node_modules/motion-dom/dist/cjs/index.js',

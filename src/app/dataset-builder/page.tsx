@@ -56,6 +56,8 @@ import { useCurriculumStore } from '@/store/useCurriculumStore'
 import { useWorkspaceStore, PLAYGROUND } from '@/store/useWorkspaceStore'
 import { useTourStore } from '@/store/useTourStore'
 import { useMissionStore } from '@/store/useMissionStore'
+import { takeBookChapter } from '@/lib/curriculum/bookLink'
+import { skipContents } from '@/lib/curriculum/contents'
 import { reconcileWorkspace, startWorkspaceSync, workspaceForCard, workspaceHasBlocks } from '@/lib/canvas/workspaces'
 
 function PropertiesIcon() {
@@ -254,6 +256,9 @@ export default function DatasetBuilderPage() {
     return startWorkspaceSync()
   }, [workspacesReady])
 
+  // Opened from a QR code in the book (see the effect below the compact-view one).
+  const bookChapter = useRef<string | null>(null)
+
   // On opening the app: a lab the kid has already started (Let's do it, or blocks on its canvas) opens on its
   // canvas, anything else opens big to read. After that, Next / Prev decide (see CurriculumPanel).
   useEffect(() => {
@@ -261,7 +266,7 @@ export default function DatasetBuilderPage() {
     const { currentModuleId: m, currentStepIndex: i } = useCurriculumStore.getState()
     const id = workspaceForCard(m, i)
     const started = id !== PLAYGROUND && (!!useWorkspaceStore.getState().started[id] || workspaceHasBlocks(id))
-    useUIStore.getState().setLessonBig(!started)
+    useUIStore.getState().setLessonBig(!started || !!bookChapter.current)
   }, [workspacesReady])
 
   // On a tablet-width window, start with the Curriculum sidebar tucked away
@@ -275,6 +280,18 @@ export default function DatasetBuilderPage() {
       toggleCurriculumPanel()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // A QR code in the book opens its chapter on card 1, big to read. After the effect above, because on a
+  // phone that one collapses the curriculum. An unfinished tour or mission ends: both hide the reader.
+  useEffect(() => {
+    bookChapter.current ??= takeBookChapter()
+    if (!bookChapter.current) return
+    if (useTourStore.getState().status === 'active') useTourStore.getState().skipTour()
+    if (useMissionStore.getState().activeId) useMissionStore.getState().quit()
+    skipContents()
+    useCurriculumStore.getState().openModule(bookChapter.current, 0)
+    useUIStore.setState({ curriculumCollapsed: false, lessonBig: true })
   }, [])
 
   // On a Chromebook-width window, opening Properties alongside the expanded
